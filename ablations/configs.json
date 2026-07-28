@@ -1,0 +1,31 @@
+{
+  "baseline_shared": {},
+  "improve_posw8": {
+    "focal_pos_weight": 8.0
+  },
+  "improve_smooth025": {
+    "mag_label_smoothing": 0.25
+  },
+  "improve_softlabel_tau05": {
+    "mag_soft_labels": true,
+    "mag_soft_tau": 0.5,
+    "mag_label_smoothing": 0.0
+  },
+  "improve_mag_sampler": {
+    "use_mag_weighted_sampler": true,
+    "mag_sampler_power": 1.0
+  },
+  "arch_split_trunk": {
+    "model_arch": "split"
+  },
+  "arch_regression": {
+    "variant": "gate_multitask_reg",
+    "mag_objective": "regression",
+    "mag_label_smoothing": 0.0,
+    "mag_soft_labels": false
+  },
+  "arch_hallu_aux": {
+    "lambda_hallu": 0.2,
+    "hallu_pos_weight": 3.0
+  }
+}

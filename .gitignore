@@ -1,0 +1,37 @@
+# COCO images (large binary, not tracked)
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.gif
+
+# COCO annotation JSONs (large, download via download_coco.sh)
+eval_instances/
+
+# CHAIR cache (regenerated automatically)
+chair_strict.pkl
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Outputs (inference results, CHAIR JSONs)
+outputs/
+
+# Environments
+.venv/
+venv/
+*.egg-info/
+
+# Editor
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

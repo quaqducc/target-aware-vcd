@@ -68,6 +68,8 @@ def _pop_maskcd_controller(model_kwargs: dict) -> Optional[object]:
 def _pop_icd_state(model_kwargs: dict) -> Optional[object]:
     return model_kwargs.pop("icd_state", None)
 
+def _pop_ascd_controller(model_kwargs: dict):
+    return model_kwargs.pop("ascd_controller", None)
 
 def _notify_hooks(
     hooks: List[VcdStepHook],
@@ -171,6 +173,7 @@ def sample(
     alpha_controller = _pop_alpha_controller(model_kwargs)
     maskcd_controller = _pop_maskcd_controller(model_kwargs)
     icd_state = _pop_icd_state(model_kwargs)
+    ascd_controller = _pop_ascd_controller(model_kwargs)
     # HF _update_model_kwargs_for_generation drops unknown keys — keep VCD scalars.
     vcd_static = {
         k: model_kwargs[k]
@@ -194,14 +197,19 @@ def sample(
             if this_peer_finished_flag.item() == 0.0:
                 break
 
-        model_inputs = self.prepare_inputs_for_generation(input_ids, **model_kwargs)
-        outputs = self(
-            **model_inputs,
-            return_dict=True,
-            output_attentions=output_attentions,
-            output_hidden_states=output_hidden_states,
-        )
+            if ascd_controller is not None:
+                ascd_controller.activate_positive()
 
+            outputs = self(
+                **model_inputs,
+                return_dict=True,
+                output_attentions=output_attentions,
+                output_hidden_states=output_hidden_states,
+            )
+
+            if ascd_controller is not None:
+                ascd_controller.deactivate()
+                
         if synced_gpus and this_peer_finished:
             continue
 
@@ -239,6 +247,14 @@ def sample(
                     output_hidden_states=output_hidden_states_wo_img,
                 )
                 maskcd_controller.deactivate()
+
+            elif ascd_controller is not None:
+                # ASCD: same image, same prompt, but positive branch is activated
+                model_inputs_ascd = self.prepare_inputs_for_generation(input_ids, **model_kwargs_cd)
+                ascd_controller.activate_negative()
+                _neg_outputs = self(**model_inputs_ascd, return_dict=True)
+                ascd_controller.deactivate()
+            
             else:
                 # ICD: distorted-instruction branch (same image, different prompt)
                 model_inputs_icd = self.prepare_inputs_for_generation(
@@ -415,6 +431,9 @@ def sample(
         if this_peer_finished and not synced_gpus:
             break
 
+    if ascd_controller is not None:
+        ascd_controller.deactivate()
+
     if streamer is not None:
         streamer.end()
 
@@ -501,6 +520,7 @@ def greedy_search(
     alpha_controller = _pop_alpha_controller(model_kwargs)
     maskcd_controller = _pop_maskcd_controller(model_kwargs)
     icd_state = _pop_icd_state(model_kwargs)
+    ascd_controller = _pop_ascd_controller(model_kwargs)
     vcd_static = {
         k: model_kwargs[k]
         for k in ("cd_alpha", "cd_beta")
@@ -524,12 +544,19 @@ def greedy_search(
                 break
 
         model_inputs = self.prepare_inputs_for_generation(input_ids, **model_kwargs)
+
+        if ascd_controller is not None:
+                ascd_controller.activate_positive()
+
         outputs = self(
             **model_inputs,
             return_dict=True,
             output_attentions=output_attentions,
             output_hidden_states=output_hidden_states,
         )
+
+        if ascd_controller is not None:
+            ascd_controller.deactivate()
 
         if synced_gpus and this_peer_finished:
             continue

@@ -196,6 +196,19 @@ def eval_model(args: argparse.Namespace) -> None:
         maskcd_ctrl = MaskCDController(model, heads_json=args.maskcd_heads)
         _LOG.info("MaskCD controller ready.")
 
+    # ASCD controller: hooks/patches registered once, activate/deactivate per branch
+    ascd_ctrl = None
+    if args.use_cd and args.cd_method == "ascd":
+        from baselines.ascd import ASCDController
+        ascd_ctrl = ASCDController(
+            model=model,
+            heads_json=args.ascd_heads,
+            alpha_pos=args.ascd_alpha_pos,
+            alpha_neg=args.ascd_alpha_neg,
+            kappa_vis=args.ascd_kappa_vis,
+        )
+        _LOG.info("ASCD controller ready.")
+    
     # TAVCD controller: loaded once, begin_sample() called per image
     tavcd_ctrl = None
     if args.use_cd and args.tavcd_checkpoint and args.cd_method == "tavcd":
@@ -317,6 +330,9 @@ def eval_model(args: argparse.Namespace) -> None:
 
             if maskcd_ctrl is not None:
                 gen_kwargs["maskcd_controller"] = maskcd_ctrl
+
+            if ascd_ctrl is not None:
+                gen_kwargs["ascd_controller"] = ascd_ctrl
 
             if args.use_cd and args.cd_method == "icd":
                 from baselines.icd import ICDState
@@ -446,8 +462,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "--cd-method",
         type=str,
         default="base",
-        choices=["base", "lgvcd", "icd", "tavcd", "maskcd"],
-        help="Contrastive decoding variant: base=VCD, lgvcd=LGVCD, icd=ICD, tavcd=TAVCD, maskcd=MaskCD.",
+        choices=["base", "lgvcd", "icd", "tavcd", "maskcd", "ascd"],
+        help="Contrastive decoding variant: base=VCD, lgvcd=LGVCD, icd=ICD, tavcd=TAVCD, maskcd=MaskCD, ascd=ASCD.",
     )
     p.add_argument("--maskcd-heads", type=str, default=None,
                    help="Path to image heads JSON for MaskCD (profile_llava_image_heads.py).")
@@ -460,6 +476,15 @@ def _build_parser() -> argparse.ArgumentParser:
         default=_ICD_DISTORT_PREFIX,
         help="Distorted instruction prefix for ICD negative branch.",
     )
+
+    p.add_argument("--ascd-heads", type=str, default=None,
+                   help="Path to text-centric heads JSON for ASCD.")
+    p.add_argument("--ascd-alpha-pos", type=float, default=0.6,
+                   help="ASCD positive steer weight (alpha_pos).")
+    p.add_argument("--ascd-alpha-neg", type=float, default=1.0,
+                   help="ASCD negative steer weight (alpha_neg).")
+    p.add_argument("--ascd-kappa-vis", type=float, default=0.1,
+                   help="ASCD critical visual token ratio (kappa_vis).")
 
     p.add_argument("--mlp-checkpoint", type=str, default=None,
                    help="LGVCD MLP checkpoint path (relative to repo root).")
@@ -511,5 +536,7 @@ if __name__ == "__main__":
         parser.error("--cd-method tavcd requires --tavcd-checkpoint")
     if cli_args.cd_method == "maskcd" and not cli_args.maskcd_heads:
         parser.error("--cd-method maskcd requires --maskcd-heads")
+    if cli_args.cd_method == "ascd" and not cli_args.ascd_heads:
+        parser.error("--cd-method ascd requires --ascd-heads")
     _seed_everything(cli_args.seed)
     eval_model(cli_args)

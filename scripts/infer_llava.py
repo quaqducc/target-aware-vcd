@@ -477,7 +477,10 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Distorted instruction prefix for ICD negative branch.",
     )
 
-    p.add_argument("--ascd-heads", type=str, default=None,
+    p.add_argument(
+        "--ascd-heads", 
+        type=str, 
+        default="data/ascd_heads/hallucination-heads-score-map-top32-llava1.5.pt",
                    help="Path to text-centric heads JSON for ASCD.")
     p.add_argument("--ascd-alpha-pos", type=float, default=0.6,
                    help="ASCD positive steer weight (alpha_pos).")

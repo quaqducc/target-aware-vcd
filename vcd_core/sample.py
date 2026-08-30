@@ -376,6 +376,11 @@ def sample(
             outputs, model_kwargs, is_encoder_decoder=self.config.is_encoder_decoder
         )
         model_kwargs.update(vcd_static)
+        # transformers 5.x: pixel_values must be dropped after prefill so the vision
+        # encoder doesn't re-run on every decoding step (is_first_iteration is never
+        # updated by _update_model_kwargs_for_generation, causing KV cache to grow by
+        # 576 visual tokens per step and OOM on RTX 3090).
+        model_kwargs["is_first_iteration"] = False
         if images_cd is not None:
             model_kwargs["images_cd"] = images_cd
 
@@ -386,6 +391,7 @@ def sample(
                     _neg_outputs, model_kwargs_cd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
                 model_kwargs_cd.update(vcd_static)
+                model_kwargs_cd["is_first_iteration"] = False
                 model_kwargs_cd["images_cd"] = images_cd
             elif maskcd_controller is not None:
                 # MaskCD: update masked-branch KV cache
@@ -393,11 +399,13 @@ def sample(
                     _neg_outputs, model_kwargs_maskcd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
                 model_kwargs_maskcd.update(vcd_static)
+                model_kwargs_maskcd["is_first_iteration"] = False
             else:
                 # ICD: update distorted-branch KV cache and append generated token
                 icd_state.model_kwargs_icd = self._update_model_kwargs_for_generation(
                     _neg_outputs, icd_state.model_kwargs_icd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
+                icd_state.model_kwargs_icd["is_first_iteration"] = False
                 icd_state.append_token(next_tokens)
 
         if eos_token_id_tensor is not None:
@@ -676,6 +684,7 @@ def greedy_search(
             outputs, model_kwargs, is_encoder_decoder=self.config.is_encoder_decoder
         )
         model_kwargs.update(vcd_static)
+        model_kwargs["is_first_iteration"] = False
         if images_cd is not None:
             model_kwargs["images_cd"] = images_cd
 
@@ -685,16 +694,19 @@ def greedy_search(
                     _neg_outputs, model_kwargs_cd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
                 model_kwargs_cd.update(vcd_static)
+                model_kwargs_cd["is_first_iteration"] = False
                 model_kwargs_cd["images_cd"] = images_cd
             elif maskcd_controller is not None:
                 model_kwargs_maskcd = self._update_model_kwargs_for_generation(
                     _neg_outputs, model_kwargs_maskcd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
                 model_kwargs_maskcd.update(vcd_static)
+                model_kwargs_maskcd["is_first_iteration"] = False
             else:
                 icd_state.model_kwargs_icd = self._update_model_kwargs_for_generation(
                     _neg_outputs, icd_state.model_kwargs_icd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
+                icd_state.model_kwargs_icd["is_first_iteration"] = False
                 icd_state.append_token(next_tokens)
 
         if eos_token_id_tensor is not None:

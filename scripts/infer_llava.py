@@ -25,7 +25,10 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from extensions.logit_jsonl import LogitJsonlHook
-from models.llava_v15 import patch_llava_prepare_inputs_for_generation_cd
+from models.llava_v15 import (
+    patch_llava_drop_pixel_after_prefill,
+    patch_llava_prepare_inputs_for_generation_cd,
+)
 from scripts.image_paths import resolve_mscoco_image_path
 from vcd_core import (
     add_diffusion_noise,
@@ -153,6 +156,7 @@ def eval_model(args: argparse.Namespace) -> None:
         _,
     ) = _require_llava_imports()
 
+    patch_llava_drop_pixel_after_prefill(LlavaForConditionalGeneration)
     patch_llava_prepare_inputs_for_generation_cd(LlavaForConditionalGeneration)
 
     model_path = os.path.expanduser(args.model_path)

@@ -33,27 +33,49 @@ import torch.nn as nn
 _LOGGER = logging.getLogger(__name__)
 
 
-def _get_layers(model: torch.nn.Module) -> nn.ModuleList:
-    """Trích xuất danh sách các layers Transformer hỗ trợ cả LLaVA-1.5 và Qwen-VL.
-
-    Args:
-        model: Mô hình PyTorch MLLM (LLaVA hoặc Qwen-VL).
-
-    Returns:
-        nn.ModuleList chứa các lớp Transformer (layers/h).
-
-    Raises:
-        RuntimeError: Nếu không tìm thấy cấu trúc Transformer phù hợp.
+def _get_layers(model):
+    """Trích xuất danh sách Transformer layers từ đa dạng kiến trúc VLM/LLM.
+    
+    Hỗ trợ:
+      - Qwen2-VL / Qwen-VL / Qwen1.5-VL
+      - HuggingFace LLaVA (LlavaForConditionalGeneration, LlavaNext)
+      - LLaVA gốc (haotian-liu/LLaVA)
+      - LLaMA / Mistral / Gemma / GPT-NeoX
     """
-    if hasattr(model, "language_model") and hasattr(model.language_model, "model"):
-        return model.language_model.model.layers
-    if hasattr(model, "model") and hasattr(model.model, "layers"):
-        return model.model.layers
-    if hasattr(model, "transformer") and hasattr(model.transformer, "h"):
-        return model.transformer.h
+    # Nếu mô hình bị bọc bởi PEFT / Accelerate
+    if hasattr(model, "base_model"):
+        model = model.base_model
+
+    # Danh sách các đường dẫn attribute phổ biến đến Transformer Layers
+    candidates = [
+        # 1. HuggingFace LLaVA / LLaVA-NeXT (model.language_model.model.layers)
+        lambda m: getattr(getattr(getattr(m, "language_model", None), "model", None), "layers", None),
+        lambda m: getattr(getattr(m, "language_model", None), "layers", None),
+
+        # 2. Qwen2-VL / LLaMA / Mistral / LLaVA gốc (model.model.layers)
+        lambda m: getattr(getattr(m, "model", None), "layers", None),
+        lambda m: getattr(m, "layers", None),
+
+        # 3. Qwen-VL gốc / Qwen-7B / Bloom / GPT2 (model.transformer.h hoặc model.transformer.layers)
+        lambda m: getattr(getattr(m, "transformer", None), "h", None),
+        lambda m: getattr(getattr(m, "transformer", None), "layers", None),
+
+        # 4. Cấu trúc Decoder-only khác (model.decoder.layers)
+        lambda m: getattr(getattr(m, "decoder", None), "layers", None),
+    ]
+
+    # Duyệt qua từng đường dẫn cho đến khi tìm thấy danh sách layers hợp lệ
+    for get_cand in candidates:
+        try:
+            layers = get_cand(model)
+            if layers is not None and hasattr(layers, "__len__") and len(layers) > 0:
+                return layers
+        except Exception:
+            continue
+
     raise RuntimeError(
-        "ASCDController: Không tìm thấy cấu trúc Transformer layers phù hợp. "
-        "Yêu cầu mô hình dựa trên LLaVA hoặc Qwen-VL."
+        f"ASCDController: Không thể tự động xác định Transformer layers cho mô hình kiểu `{type(model).__name__}`. "
+        "Vui lòng kiểm tra lại cấu trúc language model của mô hình này."
     )
 
 

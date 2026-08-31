@@ -17,10 +17,13 @@ def resolve_mscoco_image_path(image_folder: str, image_file: str) -> str:
     base = os.path.basename(image_file)
 
     candidates = [
+
         os.path.join(image_folder, image_file),
         os.path.join(image_folder, base),
         os.path.join(image_folder, "val2014", base),
         os.path.join(image_folder, "train2014", base),
+        os.path.join(image_folder, "val2014", image_file),
+        os.path.join(image_folder, "train2014", image_file),
     ]
     seen: set[str] = set()
     for path in candidates:
@@ -32,6 +35,6 @@ def resolve_mscoco_image_path(image_folder: str, image_file: str) -> str:
 
     raise FileNotFoundError(
         f"Image not found for {image_file!r} under {image_folder!r}. "
-        f"Tried: {list(seen)}. "
+        f"Tried paths: {list(seen)}. "
         "Hint: use --image-folder MSCOCO_DATA/val2014"
     )

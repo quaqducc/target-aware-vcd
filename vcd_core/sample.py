@@ -191,26 +191,31 @@ def sample(
     _blocked_stop_ids = token_ids_to_block_early_stop(eos_token_id, pad_token_id)
 
     while True:
+        # 1. Chuẩn bị model_inputs cho mỗi bước sinh token mới
+        model_inputs = self.prepare_inputs_for_generation(input_ids, **model_kwargs)
+
         if synced_gpus:
             this_peer_finished_flag = torch.tensor(0.0 if this_peer_finished else 1.0).to(input_ids.device)
             dist.all_reduce(this_peer_finished_flag, op=dist.ReduceOp.SUM)
             if this_peer_finished_flag.item() == 0.0:
                 break
 
-            if ascd_controller is not None:
-                ascd_controller.activate_positive()
+        # 2. Kích hoạt ASCD positive branch (đặt ở cấp vòng lặp để chạy được cả 1 GPU)
+        if ascd_controller is not None:
+            ascd_controller.activate_positive()
 
-            outputs = self(
-                **model_inputs,
-                return_dict=True,
-                output_attentions=output_attentions,
-                output_hidden_states=output_hidden_states,
-            )
+        outputs = self(
+            **model_inputs,
+            return_dict=True,
+            output_attentions=output_attentions,
+            output_hidden_states=output_hidden_states,
+        )
 
-            if ascd_controller is not None:
-                ascd_controller.deactivate()
+        # 4. Tắt ASCD positive branch 
+        if ascd_controller is not None:
+            ascd_controller.deactivate()
                 
-        if synced_gpus and this_peer_finished:
+        if synced_gpus and this_peer_finished:  
             continue
 
         next_token_logits = outputs.logits[:, -1, :]
@@ -771,3 +776,17 @@ def evolve_vcd_sampling() -> None:
 
 
 __all__ = ["sample", "evolve_vcd_sampling", "set_min_new_tokens"]
+
+# ----------------------------------------------------------------------
+# Các hàm quản lý số lượng token tối thiểu & Monkey-Patching
+# ----------------------------------------------------------------------
+
+_MIN_NEW_TOKENS = 0
+
+def evolve_vcd_sampling():
+    """
+    Ghi đè (Monkey-patch) phương pháp sample mặc định của Hugging Face 
+    bằng hàm sample tùy chỉnh hỗ trợ VCD / ASCD / LGVCD / TAVCD.
+    """
+    import transformers.generation.utils as gen_utils
+    gen_utils.GenerationMixin.sample = sample

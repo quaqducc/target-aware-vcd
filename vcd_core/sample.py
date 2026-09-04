@@ -183,7 +183,7 @@ def sample(
     images_cd = model_kwargs.get("images_cd")
     model_kwargs_cd = model_kwargs.copy()
     model_kwargs_maskcd = model_kwargs.copy() if maskcd_controller is not None else None
-    _use_cd = images_cd is not None or maskcd_controller is not None or icd_state is not None
+    _use_cd = images_cd is not None or maskcd_controller is not None or icd_state is not None or ascd_controller is not None
     vcd_step = 0
 
     _initial_len = input_ids.shape[-1]

@@ -240,10 +240,16 @@ def eval_model(args: argparse.Namespace) -> None:
             idx = line["question_id"]
             image_file = line["image"]
             question = line["text"]
-            image_path = resolve_mscoco_image_path(args.image_folder, image_file)
+
+            try:
+                image_path = resolve_mscoco_image_path(args.image_folder, image_file)
+                image = Image.open(image_path).convert("RGB")
+            except (FileNotFoundError, Exception) as e:
+                tqdm.write(f"\n Bỏ qua câu {idx} do thiếu hoặc lỗi ảnh: {e}")
+                continue
 
             prompt = _build_prompt(question)
-            image = Image.open(image_path).convert("RGB")
+            
             enc = processor(text=prompt, images=image, return_tensors="pt")
 
             input_ids = enc["input_ids"].to(device)
@@ -306,13 +312,19 @@ def eval_model(args: argparse.Namespace) -> None:
                 gen_kwargs["alpha_controller"] = tavcd_ctrl
 
             if args.use_cd and log_path:
-                hook = LogitJsonlHook(
-                    path=log_path,
+                from extensions.logit_jsonl import StepWriterConfig
+
+                cfg = StepWriterConfig(
                     topk=args.log_topk,
                     batch_idx=0,
+                    neg_topk_mode=args.neg_topk_mode,
+                )
+
+                hook = LogitJsonlHook(
+                    path=log_path,
+                    cfg=cfg,
                     gt_token_ids=image_gt_tokens.get(idx, []),
                     tokenizer=tokenizer,
-                    neg_topk_mode=args.neg_topk_mode,
                 )
                 hook.write_sample_start(idx)
                 vcd_hooks.append(hook)

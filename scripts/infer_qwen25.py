@@ -22,7 +22,6 @@ Examples:
         --use-cd --cd-alpha 0.5 --cd-beta 0.1 \\
         --mlp-checkpoint checkpoints/lgvcd/qwen25/best.pt \\
         --mlp-stats      checkpoints/lgvcd/qwen25/feature_stats.json \\
-        --mlp-alpha-clip 0.6
 """
 from __future__ import annotations
 
@@ -336,7 +335,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mlp-stats",      type=str, default="data/feature_stats.json")
     p.add_argument("--mlp-device",     type=str, default=None)
     p.add_argument("--mlp-topk",       type=int, default=50)
-    p.add_argument("--mlp-alpha-clip", type=float, default=0.6)
+    p.add_argument("--mlp-alpha-clip", type=float, default=None)
     return p
 
 

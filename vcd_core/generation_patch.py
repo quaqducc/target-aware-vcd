@@ -14,6 +14,8 @@ _VCD_EXTRA_KWARGS = frozenset(
         "icd_state",
         "maskcd_controller",
         "tavcd_controller",
+        "sid_emb",
+        "sid_module",
     }
 )
 

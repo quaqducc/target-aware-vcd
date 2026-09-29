@@ -352,10 +352,9 @@ class TestArgParsing(unittest.TestCase):
             "--use-cd", "--cd-alpha", "0.5", "--cd-beta", "0.1",
             "--mlp-checkpoint", "/tmp/best.pt",
             "--mlp-stats", "/tmp/stats.json",
-            "--mlp-alpha-clip", "0.6",
         ])
         self.assertEqual(args.mlp_checkpoint, "/tmp/best.pt")
-        self.assertEqual(args.mlp_alpha_clip, 0.6)
+        self.assertIsNone(args.mlp_alpha_clip)
 
     def test_tavcd(self):
         args = self._parse([
@@ -440,7 +439,7 @@ class TestLGVCDController(unittest.TestCase):
         ctrl = build_controller(
             self.ckpt, self.stats,
             device="cpu", topk=50, max_steps_hint=100,
-            alpha_clip=0.6,
+            alpha_clip=None,
         )
         self.assertIsNotNone(ctrl)
 
@@ -647,10 +646,9 @@ class TestInternVL2ArgParsing(unittest.TestCase):
             "--use-cd", "--cd-method", "lgvcd",
             "--mlp-checkpoint", "/tmp/best.pt",
             "--mlp-stats", "/tmp/stats.json",
-            "--mlp-alpha-clip", "0.6",
         ])
         self.assertEqual(args.cd_method, "lgvcd")
-        self.assertEqual(args.mlp_alpha_clip, 0.6)
+        self.assertIsNone(args.mlp_alpha_clip)
 
     def test_tavcd(self):
         args = self._parse([

@@ -69,6 +69,13 @@ def _pop_icd_state(model_kwargs: dict) -> Optional[object]:
     return model_kwargs.pop("icd_state", None)
 
 
+def _pop_sid_state(model_kwargs: dict):
+    """Extract SID pre-suppressed embedding and target visual module (both model-specific)."""
+    sid_emb = model_kwargs.pop("sid_emb", None)
+    sid_module = model_kwargs.pop("sid_module", None)
+    return sid_emb, sid_module
+
+
 def _notify_hooks(
     hooks: List[VcdStepHook],
     *,
@@ -171,6 +178,7 @@ def sample(
     alpha_controller = _pop_alpha_controller(model_kwargs)
     maskcd_controller = _pop_maskcd_controller(model_kwargs)
     icd_state = _pop_icd_state(model_kwargs)
+    sid_emb, sid_module = _pop_sid_state(model_kwargs)
     # HF _update_model_kwargs_for_generation drops unknown keys — keep VCD scalars.
     vcd_static = {
         k: model_kwargs[k]
@@ -180,7 +188,21 @@ def sample(
     images_cd = model_kwargs.get("images_cd")
     model_kwargs_cd = model_kwargs.copy()
     model_kwargs_maskcd = model_kwargs.copy() if maskcd_controller is not None else None
+    # transformers 4.45+ pre-initialises past_key_values=DynamicCache() before calling
+    # _sample. model_kwargs.copy() is a shallow copy, so model_kwargs_cd shares the same
+    # DynamicCache object. After the main-branch forward populates it, the CD branch would
+    # see N cached KV entries and mistake the prefill step for a decode step. Give each
+    # negative branch its own independent, initially-empty cache.
+    _pv = model_kwargs_cd.get("past_key_values")
+    if _pv is not None and hasattr(_pv, "get_seq_length"):
+        model_kwargs_cd["past_key_values"] = type(_pv)()
+    if model_kwargs_maskcd is not None:
+        _pv_m = model_kwargs_maskcd.get("past_key_values")
+        if _pv_m is not None and hasattr(_pv_m, "get_seq_length"):
+            model_kwargs_maskcd["past_key_values"] = type(_pv_m)()
     _use_cd = images_cd is not None or maskcd_controller is not None or icd_state is not None
+    # SID: one-shot hook intercepts visual encoder output on the first CD forward pass only.
+    _sid_hook_pending = sid_emb is not None and sid_module is not None
     vcd_step = 0
 
     _initial_len = input_ids.shape[-1]
@@ -220,8 +242,18 @@ def sample(
         if _use_cd:
             # ── Negative branch (method-specific) ─────────────────────────────
             if images_cd is not None:
-                # Standard VCD: diffusion-noisy image branch
+                # Standard VCD / SID: image branch (noisy for VCD, suppressed-emb for SID)
                 model_inputs_cd = self.prepare_inputs_for_generation_cd(input_ids, **model_kwargs_cd)
+                # SID: intercept visual encoder on first step to inject suppressed embedding.
+                _sid_hook_handle = None
+                if _sid_hook_pending:
+                    _sid_emb_ref = sid_emb
+                    _handle_ref = [None]
+                    def _sid_visual_hook(module, input, output, _ref=_handle_ref, _emb=_sid_emb_ref):
+                        _ref[0].remove()
+                        return _emb
+                    _handle_ref[0] = sid_module.register_forward_hook(_sid_visual_hook)
+                    _sid_hook_pending = False
                 _neg_outputs = self(
                     **model_inputs_cd,
                     return_dict=True,
@@ -372,6 +404,14 @@ def sample(
         if streamer is not None:
             streamer.put(next_tokens.cpu())
 
+        # Initialize cache_position for transformers >=4.45 compatibility.
+        # input_ids has already been extended by 1 at this point, so the last
+        # position actually processed is shape[-1]-2. _update_model_kwargs adds 1,
+        # giving shape[-1]-1 = the correct position for the next decode step.
+        if model_kwargs.get("cache_position") is None:
+            model_kwargs["cache_position"] = torch.tensor(
+                [input_ids.shape[-1] - 2], device=input_ids.device
+            )
         model_kwargs = self._update_model_kwargs_for_generation(
             outputs, model_kwargs, is_encoder_decoder=self.config.is_encoder_decoder
         )
@@ -387,6 +427,10 @@ def sample(
         if _use_cd and _neg_outputs is not None:
             if images_cd is not None:
                 # Standard VCD: update noisy-image branch KV cache
+                if model_kwargs_cd.get("cache_position") is None:
+                    model_kwargs_cd["cache_position"] = torch.tensor(
+                        [input_ids.shape[-1] - 2], device=input_ids.device
+                    )
                 model_kwargs_cd = self._update_model_kwargs_for_generation(
                     _neg_outputs, model_kwargs_cd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
@@ -395,6 +439,10 @@ def sample(
                 model_kwargs_cd["images_cd"] = images_cd
             elif maskcd_controller is not None:
                 # MaskCD: update masked-branch KV cache
+                if model_kwargs_maskcd.get("cache_position") is None:
+                    model_kwargs_maskcd["cache_position"] = torch.tensor(
+                        [input_ids.shape[-1] - 2], device=input_ids.device
+                    )
                 model_kwargs_maskcd = self._update_model_kwargs_for_generation(
                     _neg_outputs, model_kwargs_maskcd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
@@ -402,6 +450,10 @@ def sample(
                 model_kwargs_maskcd["is_first_iteration"] = False
             else:
                 # ICD: update distorted-branch KV cache and append generated token
+                if icd_state.model_kwargs_icd.get("cache_position") is None:
+                    icd_state.model_kwargs_icd["cache_position"] = torch.tensor(
+                        [input_ids.shape[-1] - 2], device=input_ids.device
+                    )
                 icd_state.model_kwargs_icd = self._update_model_kwargs_for_generation(
                     _neg_outputs, icd_state.model_kwargs_icd, is_encoder_decoder=self.config.is_encoder_decoder
                 )
@@ -509,6 +561,7 @@ def greedy_search(
     alpha_controller = _pop_alpha_controller(model_kwargs)
     maskcd_controller = _pop_maskcd_controller(model_kwargs)
     icd_state = _pop_icd_state(model_kwargs)
+    sid_emb, sid_module = _pop_sid_state(model_kwargs)
     vcd_static = {
         k: model_kwargs[k]
         for k in ("cd_alpha", "cd_beta")
@@ -517,7 +570,16 @@ def greedy_search(
     images_cd = model_kwargs.get("images_cd")
     model_kwargs_cd = model_kwargs.copy()
     model_kwargs_maskcd = model_kwargs.copy() if maskcd_controller is not None else None
+    # Give each negative branch its own independent cache (see sample() for rationale).
+    _pv_gs = model_kwargs_cd.get("past_key_values")
+    if _pv_gs is not None and hasattr(_pv_gs, "get_seq_length"):
+        model_kwargs_cd["past_key_values"] = type(_pv_gs)()
+    if model_kwargs_maskcd is not None:
+        _pv_gsm = model_kwargs_maskcd.get("past_key_values")
+        if _pv_gsm is not None and hasattr(_pv_gsm, "get_seq_length"):
+            model_kwargs_maskcd["past_key_values"] = type(_pv_gsm)()
     _use_cd = images_cd is not None or maskcd_controller is not None or icd_state is not None
+    _sid_hook_pending = sid_emb is not None and sid_module is not None
     vcd_step = 0
 
     _initial_len = input_ids.shape[-1]
@@ -548,6 +610,15 @@ def greedy_search(
         if _use_cd:
             if images_cd is not None:
                 model_inputs_cd = self.prepare_inputs_for_generation_cd(input_ids, **model_kwargs_cd)
+                # SID: intercept visual encoder on first step to inject suppressed embedding.
+                if _sid_hook_pending:
+                    _sid_emb_ref = sid_emb
+                    _handle_ref = [None]
+                    def _sid_visual_hook(module, input, output, _ref=_handle_ref, _emb=_sid_emb_ref):
+                        _ref[0].remove()
+                        return _emb
+                    _handle_ref[0] = sid_module.register_forward_hook(_sid_visual_hook)
+                    _sid_hook_pending = False
                 _neg_outputs = self(
                     **model_inputs_cd,
                     return_dict=True,
@@ -680,6 +751,11 @@ def greedy_search(
         if streamer is not None:
             streamer.put(next_tokens.cpu())
 
+        # Initialize cache_position for transformers >=4.45 compatibility (see sample() for rationale).
+        if model_kwargs.get("cache_position") is None:
+            model_kwargs["cache_position"] = torch.tensor(
+                [input_ids.shape[-1] - 2], device=input_ids.device
+            )
         model_kwargs = self._update_model_kwargs_for_generation(
             outputs, model_kwargs, is_encoder_decoder=self.config.is_encoder_decoder
         )

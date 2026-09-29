@@ -59,6 +59,14 @@ def patch_llava_drop_pixel_after_prefill(model_cls: type) -> None:
             # The base class defaults is_first_iteration=False which would drop
             # pixel_values via MULTIMODAL_INPUTS_TO_DROP_OUTSIDE_PREFILL. Force True.
             kwargs.setdefault("is_first_iteration", True)
+            # transformers 4.45+ pre-initializes past_key_values=DynamicCache() before
+            # calling _sample, so past_key_values is not None on the prefill step.
+            # LLaMA's prepare_inputs_for_generation then checks cache_position.shape[0]
+            # even on the first call — crash if cache_position is None (the default).
+            if kwargs.get("cache_position") is None:
+                kwargs["cache_position"] = _torch.arange(
+                    input_ids.shape[-1], device=input_ids.device, dtype=_torch.long
+                )
         else:
             # Decode step: process only the 1 new token (not the full growing sequence).
             # Without next_sequence_length=1, the base class does no trimming and the
@@ -66,7 +74,7 @@ def patch_llava_drop_pixel_after_prefill(model_cls: type) -> None:
             # instead of by 1 per step.
             next_sequence_length = 1
             # cache_position tells LLaMA which absolute position to compute K,V for.
-            if "cache_position" not in kwargs:
+            if kwargs.get("cache_position") is None:
                 kwargs["cache_position"] = _torch.tensor(
                     [past_len], device=input_ids.device, dtype=_torch.long
                 )

@@ -20,7 +20,12 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 
-MAG_ALPHA_GRID: tuple[float, ...] = (-2.5, -2.0, -1.5, -1.0, -0.5, 0.5, 1.0, 1.5, 2.0, 2.5)
+MAG_ALPHA_GRID: tuple[float, ...] = (
+    -4.0, -3.8, -3.6, -3.4, -3.2, -3.0, -2.8, -2.6, -2.4, -2.2,
+    -2.0, -1.8, -1.6, -1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2,
+     0.2,  0.4,  0.6,  0.8,  1.0,  1.2,  1.4,  1.6,  1.8,  2.0,
+     2.2,  2.4,  2.6,  2.8,  3.0,  3.2,  3.4,  3.6,  3.8,  4.0,
+)
 
 
 @dataclass
@@ -41,6 +46,7 @@ class TrainConfig:
     mag_soft_tau: float = 0.5
     use_mag_weighted_sampler: bool = False
     mag_sampler_power: float = 1.0
+    early_stopping_patience: int = 0   # 0 = disabled
     wandb_project: Optional[str] = None
     wandb_entity: Optional[str] = None
     wandb_run_name: str = "lgvcd"
@@ -77,8 +83,15 @@ def train_model(
     stats_path: Path,
     ckpt_path: Path,
     cfg: TrainConfig,
+    *,
+    dataset_path: Path | None = None,
 ) -> str:
-    """Train and save best checkpoint.  Returns a one-line summary string."""
+    """Train and save best checkpoint.  Returns a one-line summary string.
+
+    If dataset_path is given, load the pre-merged dataset.parquet produced by
+    build_dataset.py (skips the features+labels merge step).  Otherwise falls
+    back to the legacy two-file approach (features_path + labels_path).
+    """
     import torch
     import torch.nn as nn
     import pandas as pd
@@ -90,10 +103,13 @@ def train_model(
     Z_COLUMNS = [f"{c}_z" for c in FEATURE_COLUMNS]
     N_MAG = len(MAG_ALPHA_GRID)
 
-    # ── Load & join ──────────────────────────────────────────────────────────
-    feat_df = pd.read_parquet(features_path)
-    lab_df = pd.read_parquet(labels_path)
-    df = feat_df.merge(lab_df, on=["question_id", "step_index"], how="inner")
+    # ── Load ──────────────────────────────────────────────────────────────────
+    if dataset_path is not None and Path(dataset_path).is_file():
+        df = pd.read_parquet(dataset_path)
+    else:
+        feat_df = pd.read_parquet(features_path)
+        lab_df = pd.read_parquet(labels_path)
+        df = feat_df.merge(lab_df, on=["question_id", "step_index"], how="inner")
 
     # Missing columns get safe defaults
     if "gate_label" not in df.columns:
@@ -161,6 +177,7 @@ def train_model(
     # ── Training loop ────────────────────────────────────────────────────────
     best_val_loss = float("inf")
     best_state: dict | None = None
+    no_improve_count: int = 0
 
     train_ds = TensorDataset(X_tr, gate_tr, mag_tr, hallu_tr)
     val_ds = TensorDataset(X_va, gate_va, mag_va, hallu_va)
@@ -221,16 +238,28 @@ def train_model(
             val_loss = val_gate_loss / max(nb, 1) + cfg.lambda_mag * val_mag_loss / max(nb, 1)
 
         train_avg = running_loss / max(n_batches, 1)
+        improved = val_loss < best_val_loss
+        if improved:
+            best_val_loss = val_loss
+            best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
+            no_improve_count = 0
+        else:
+            no_improve_count += 1
+
+        stop_marker = " *" if improved else (
+            f"  [no improve {no_improve_count}/{cfg.early_stopping_patience}]"
+            if cfg.early_stopping_patience > 0 else ""
+        )
         print(
             f"epoch {epoch+1:>3}/{cfg.epochs}  "
-            f"train={train_avg:.4f}  val={val_loss:.4f}"
+            f"train={train_avg:.4f}  val={val_loss:.4f}{stop_marker}"
         )
         if _wandb:
             _wandb.log({"train_loss": train_avg, "val_loss": val_loss, "epoch": epoch + 1})
 
-        if val_loss < best_val_loss:
-            best_val_loss = val_loss
-            best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
+        if cfg.early_stopping_patience > 0 and no_improve_count >= cfg.early_stopping_patience:
+            print(f"early stopping at epoch {epoch+1} (patience={cfg.early_stopping_patience})")
+            break
 
     if _wandb:
         _wandb.finish()

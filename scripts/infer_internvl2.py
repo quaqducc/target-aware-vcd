@@ -23,7 +23,6 @@ Examples:
         --use-cd --cd-method lgvcd \\
         --mlp-checkpoint checkpoints/lgvcd/qwen/best.pt \\
         --mlp-stats      checkpoints/lgvcd/qwen/feature_stats.json \\
-        --mlp-alpha-clip 0.6
 
     # ICD
     python scripts/infer_internvl2.py ... \\
@@ -450,7 +449,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mlp-stats",      type=str, default="checkpoints/lgvcd/qwen/feature_stats.json")
     p.add_argument("--mlp-device",     type=str, default=None)
     p.add_argument("--mlp-topk",       type=int, default=50)
-    p.add_argument("--mlp-alpha-clip", type=float, default=0.6)
+    p.add_argument("--mlp-alpha-clip", type=float, default=None)
 
     p.add_argument("--tavcd-checkpoint", type=str, default=None,
                    help="TAVCD AlphaMLP checkpoint (relative to repo root).")

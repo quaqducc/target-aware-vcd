@@ -70,10 +70,10 @@ def extract_step_features(
     prior_kl: List[float],
     momentum_k: int = 5,
 ) -> Dict[str, float]:
-    """Tính 13 feature online tại inference time (mirror của pipeline offline).
+    """Tính 10 feature online tại inference time (mirror của pipeline offline).
 
     Được gọi tại mỗi bước decode để chuẩn bị input cho LGVCD MLP.
-    Output dict có 13 key tương ứng với 13 cột trong feature_stats.json.
+    Output dict có 10 key tương ứng với 10 cột trong feature_stats.json.
 
     Args:
         step_dict:     output của _topk_step_dict — chứa top-k logit pos/neg.
@@ -86,8 +86,6 @@ def extract_step_features(
     import math
 
     # Giải nén step_dict
-    chosen_id  = int(step_dict["chosen_token_id"])
-    pos_ids    = step_dict["pos_topk"]["token_ids"]    # list[int], len=k
     pos_logits = step_dict["pos_topk"]["logits"]       # list[float], len=k
     neg_logits = step_dict["neg_topk"]["logits"]       # list[float], len=k, cùng vị trí pos
 
@@ -124,24 +122,6 @@ def extract_step_features(
     # Gap lớn → pos rất confident về token đứng đầu
     top1_logit_gap = float(pos_logits[0] - pos_logits[1]) if k > 1 else 0.0
 
-    # ── Rank của chosen token trong hai branch ───────────────────────────────
-    # rank_chosen_pos: vị trí token được chọn trong top-k của pos (thường = 0 nếu greedy)
-    try:
-        rank_chosen_pos = pos_ids.index(chosen_id)
-    except ValueError:
-        rank_chosen_pos = k   # không nằm trong top-k
-
-    # rank_chosen_neg: rank của cùng vị trí đó khi sắp xếp theo neg logit
-    # Nếu neg cũng xếp hạng token này cao → hai branch đồng thuận → ít hallucination
-    neg_order = sorted(range(k), key=lambda i: neg_logits[i], reverse=True)
-    try:
-        rank_chosen_neg = neg_order.index(rank_chosen_pos)
-    except ValueError:
-        rank_chosen_neg = k
-
-    # rank_gap > 0: neg xếp token này thấp hơn pos → divergence signal
-    rank_gap = float(rank_chosen_neg - rank_chosen_pos)
-
     # ── Momentum: trung bình trượt k bước gần nhất ───────────────────────────
     # Cho model thấy xu hướng gần đây của delta_H và KL
     window_dh = prior_delta_h[-momentum_k:] if prior_delta_h else []
@@ -154,7 +134,7 @@ def extract_step_features(
     # Object onset thường xảy ra ở đầu–giữa caption
     rel_position = float(step_index) / float(n_steps) if n_steps > 0 else 0.0
 
-    # Trả về 13 feature (thứ tự phải khớp với feature_stats.json)
+    # Trả về 10 feature (thứ tự phải khớp với feature_stats.json)
     return {
         "H_pos":            H_pos,
         "H_neg":            H_neg,
@@ -163,9 +143,6 @@ def extract_step_features(
         "p_pos_max":        p_pos_max,
         "p_neg_max":        p_neg_max,
         "top1_logit_gap":   top1_logit_gap,
-        "rank_chosen_pos":  float(rank_chosen_pos),
-        "rank_chosen_neg":  float(rank_chosen_neg),
-        "rank_gap":         rank_gap,
         "momentum_delta_H": momentum_delta_H,
         "momentum_KL":      momentum_KL,
         "rel_position":     rel_position,

@@ -82,14 +82,18 @@ def label_steps_for_caption(
 ) -> list[dict]:
     """Classify each decoding step as object_onset or non_object.
 
-    Algorithm: call chair.caption_to_words() on the incrementally reconstructed
-    text.  Whenever a new canonical COCO word appears in the prefix, the current
-    step is marked as object_onset.
+    Algorithm (O(1) CHAIR calls):
+      1. Call chair.caption_to_words() ONCE on the full caption to get all
+         canonical COCO words present anywhere in the caption.
+      2. Walk token-by-token, tracking the first step where each canonical
+         word appears as a lowercase substring in the accumulated text.
+      3. That step is marked object_onset; all others are non_object.
+
+    This replaces the O(N) per-sample CHAIR call loop, which is extremely slow
+    for models (e.g. BLIP-2) that repeat the caption many times.
 
     Args:
-        caption:     full generated caption (used only for an initial scan to
-                     decide which canonical words to track; actual step-by-step
-                     detection is done on the incremental text).
+        caption:     full generated caption — used for the single CHAIR call.
         step_strs:   list of chosen token strings, one per decode step.
         chair:       initialised CHAIR evaluator.
         question_id: COCO image id (int) used to look up GT objects for hallu check.
@@ -107,29 +111,41 @@ def label_steps_for_caption(
         for _ in range(n)
     ]
 
-    prev_node_words: set[str] = set()
-    text = ""
+    # Single CHAIR call on the full caption.
+    try:
+        _, node_words_list, _, _ = chair.caption_to_words(caption)
+    except Exception:
+        return labels
 
+    # Deduplicate while preserving first-occurrence order.
+    seen: set[str] = set()
+    target_words: list[str] = []
+    for w in node_words_list:
+        if w not in seen:
+            seen.add(w)
+            target_words.append(w)
+
+    if not target_words:
+        return labels
+
+    # Walk token-by-token; find the first step each canonical word appears.
+    found: set[str] = set()
+    text = ""
     for step_idx, tok_str in enumerate(step_strs):
         text += tok_str
-        try:
-            _, node_words_list, _, _ = chair.caption_to_words(text)
-        except Exception:
-            continue
-
-        current_node_words = set(node_words_list)
-        new_words = current_node_words - prev_node_words
-
-        if new_words:
-            new_word = next(iter(new_words))
-            is_hallu = new_word not in gt_objects
-            labels[step_idx] = {
-                "step_type": "object_onset",
-                "is_object_onset": True,
-                "chair_hallu": is_hallu,
-            }
-
-        prev_node_words = current_node_words
+        text_lower = text.lower()
+        for word in target_words:
+            if word in found:
+                continue
+            if word in text_lower:
+                found.add(word)
+                labels[step_idx] = {
+                    "step_type": "object_onset",
+                    "is_object_onset": True,
+                    "chair_hallu": word not in gt_objects,
+                }
+        if len(found) == len(target_words):
+            break  # all words located — remaining steps are non_object
 
     return labels
 

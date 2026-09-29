@@ -77,6 +77,22 @@ def _configure_logging() -> None:
 
 def _seed_everything(seed: int) -> None:
     torch.manual_seed(seed)
+
+
+def _sid_suppress_qwen(model, image_tensor: torch.Tensor, suppress_ratio: float = 0.5) -> torch.Tensor:
+    """SID negative embedding for Qwen-VL: zero out most important visual tokens by L2 norm.
+
+    Qwen-VL ViT output shape: (1, N, hidden_dim) where N = num visual patch tokens.
+    Importance = L2 norm per token; top suppress_ratio fraction is zeroed.
+    """
+    with torch.no_grad():
+        vis_emb = model.transformer.visual(image_tensor)  # (1, N, hidden_dim)
+    importance = vis_emb[0].norm(dim=-1)  # (N,)
+    n_suppress = max(1, int(vis_emb.shape[1] * suppress_ratio))
+    suppress_idx = importance.topk(n_suppress).indices
+    neg = vis_emb.clone()
+    neg[0, suppress_idx, :] = 0.0
+    return neg
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
 
@@ -157,9 +173,10 @@ def eval_model(args: argparse.Namespace) -> None:
 
     model = QWenLMHeadModel.from_pretrained(
         model_path,
-        device_map="cuda",
         trust_remote_code=True,
-    ).eval()
+        torch_dtype="auto",
+        low_cpu_mem_usage=False,
+    ).cuda().eval()
 
     if getattr(model, "generation_config", None) is None:
         model.generation_config = GenerationConfig.from_model_config(model.config)
@@ -312,6 +329,13 @@ def eval_model(args: argparse.Namespace) -> None:
                     gen_kwargs["icd_state"] = _icd_state
                 elif args.cd_method == "tavcd":
                     gen_kwargs["images_cd"] = image_tensor_cd
+                elif args.cd_method == "sid":
+                    # SID: pre-compute suppressed visual embeddings; hook intercepts visual
+                    # encoder on the first CD forward pass in sample.py.
+                    sid_neg_emb = _sid_suppress_qwen(model, image_tensor, args.sid_suppress_ratio)
+                    gen_kwargs["images_cd"] = image_tensor  # triggers CD branch; value unused
+                    gen_kwargs["sid_emb"] = sid_neg_emb
+                    gen_kwargs["sid_module"] = model.transformer.visual
                 if alpha_controller is not None:
                     gen_kwargs["alpha_controller"] = alpha_controller
                 if tavcd_ctrl is not None:
@@ -396,17 +420,24 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--use-cd", action="store_true", default=False)
     p.add_argument(
         "--cd-method",
-        choices=["base", "maskcd", "icd", "tavcd"],
+        choices=["base", "maskcd", "icd", "tavcd", "sid"],
         default="base",
         help=(
             "Contrastive decoding method: "
             "'base' = VCD noisy-image branch (default); "
             "'maskcd' = image-attention head masking (requires --maskcd-heads); "
             "'icd' = distorted-instruction branch; "
-            "'tavcd' = token-adaptive VCD with AlphaMLP (requires --tavcd-checkpoint)."
+            "'tavcd' = token-adaptive VCD with AlphaMLP (requires --tavcd-checkpoint); "
+            "'sid' = suppress top visual tokens by L2 norm (SID)."
         ),
     )
     p.add_argument("--noise-step", type=int, default=500)
+    p.add_argument(
+        "--sid-suppress-ratio",
+        type=float,
+        default=0.5,
+        help="Fraction of visual tokens to suppress for SID (default 0.5).",
+    )
     p.add_argument("--cd-alpha", type=float, default=0.5)
     p.add_argument("--cd-beta", type=float, default=0.1)
     p.add_argument(

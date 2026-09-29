@@ -220,7 +220,7 @@ def build_controller(
         checkpoint_path: đường dẫn file .pt lưu model weights + z_columns + alpha_grid
         stats_path:      đường dẫn feature_stats.json (mean/std để z-score)
         gate_threshold:  nếu đặt, gate trở thành hard 0/1 thay vì soft sigmoid
-        alpha_clip:      giới hạn trên của alpha (mặc định 0.6 theo CLI)
+        alpha_clip:      giới hạn trên của alpha (None = không clip)
     """
     # Load model và lấy z_columns từ checkpoint
     model, z_columns = load_checkpoint(

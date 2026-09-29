@@ -1,0 +1,51 @@
+{
+  "timestamp_gmt7": "2026-08-31 00:06 GMT+7",
+  "model": "llava",
+  "dataset": "n700",
+  "n_images": 700,
+  "config": {
+    "seed": 42,
+    "greedy": true,
+    "cd_alpha": 0.5,
+    "cd_beta": 0.1,
+    "noise_step": 500,
+    "max_new_tokens": 256,
+    "min_new_tokens": 64,
+    "load_in_4bit": true,
+    "empty_cache_every": 1,
+    "lgvcd_checkpoint": "checkpoints/lgvcd_new/llava/best.pt",
+    "lgvcd_n_features": 10,
+    "tavcd_checkpoint": "checkpoints/tavcd/llava/best.pt",
+    "tavcd_status": "skipped_alpha_nan_bug"
+  },
+  "methods_completed": ["regular", "vcd", "lgvcd", "icd"],
+  "methods_skipped": ["tavcd"],
+  "metrics": {
+    "regular": {
+      "CHAIRs": 73.4, "CHAIRi": 32.2, "Recall": 70.4, "Precision": 57.9, "F1": 63.5, "AvgLen": 0.92
+    },
+    "vcd": {
+      "CHAIRs": 30.3, "CHAIRi": 9.0, "Recall": 53.8, "Precision": 81.4, "F1": 64.8, "AvgLen": 1.27
+    },
+    "lgvcd": {
+      "CHAIRs": 30.0, "CHAIRi": 9.5, "Recall": 53.7, "Precision": 81.1, "F1": 64.6, "AvgLen": 1.28
+    },
+    "icd": {
+      "CHAIRs": 77.6, "CHAIRi": 30.9, "Recall": 77.0, "Precision": 56.3, "F1": 65.1, "AvgLen": 1.01
+    }
+  },
+  "delta_chairs_vs_regular": {
+    "vcd": -43.1,
+    "lgvcd": -43.4,
+    "icd": 4.2
+  },
+  "result_files": {
+    "regular": "results_n700_server/n700/regular.jsonl",
+    "vcd": "results_n700_server/n700/vcd.jsonl",
+    "lgvcd": "results_n700_server/n700/lgvcd.jsonl",
+    "icd": "results_n700_server/n700/icd.jsonl",
+    "chair": "results_n700_server/n700/chair_results_4method.json"
+  },
+  "run_host": "Vast.ai RTX 3090 24GB",
+  "notes": "TAVCD skipped: alpha=nan at every decode step (149/700 only). VCD/LGVCD give largest CHAIRs reduction observed across all models tested (-43pp). ICD worse than regular (+4.2pp CHAIRs) due to high Recall (77%) generating more content. LGVCD slightly better on CHAIRs vs VCD (30.0 vs 30.3), VCD better on CHAIRi (9.0 vs 9.5) — effectively tied."
+}

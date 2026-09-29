@@ -1,4 +1,4 @@
-"""Offline feature extraction: 13 VCD features per decode step + Welford stats."""
+"""Offline feature extraction: 10 VCD features per decode step + Welford stats."""
 
 from __future__ import annotations
 
@@ -26,9 +26,6 @@ FEATURE_COLUMNS: list[str] = [
     "p_pos_max",
     "p_neg_max",
     "top1_logit_gap",
-    "rank_chosen_pos",
-    "rank_chosen_neg",
-    "rank_gap",
     "momentum_delta_H",
     "momentum_KL",
     "rel_position",

@@ -22,6 +22,9 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--model-arch", choices=("shared", "split"), default="shared")
     p.add_argument("--mag-objective", choices=("classification", "regression"), default="classification")
+    p.add_argument("--dataset", type=Path, default=None,
+                   help="Merged dataset.parquet from build_dataset.py (preferred). "
+                        "If given, --features/--labels/--stats are ignored.")
     p.add_argument("--features", type=Path, default=DEFAULT_FEATURES)
     p.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     p.add_argument("--stats", type=Path, default=DEFAULT_STATS)
@@ -39,6 +42,8 @@ def main() -> int:
     p.add_argument("--use-mag-weighted-sampler", action="store_true", default=False)
     p.add_argument("--mag-sampler-power", type=float, default=1.0)
     p.add_argument("--out-ckpt", type=Path, default=None)
+    p.add_argument("--patience", type=int, default=10,
+                   help="Early stopping patience (epochs without improvement). 0=disabled.")
     p.add_argument("--wandb-project", type=str, default=None)
     p.add_argument("--wandb-entity", type=str, default=None)
     p.add_argument("--wandb-run-prefix", type=str, default="adaptive-alpha")
@@ -56,6 +61,7 @@ def main() -> int:
         model_arch=args.model_arch,
         mag_objective=args.mag_objective,
         epochs=args.epochs,
+        early_stopping_patience=args.patience,
         batch_size=args.batch_size,
         lambda_mag=args.lambda_mag,
         lambda_hallu=args.lambda_hallu,
@@ -73,7 +79,10 @@ def main() -> int:
         wandb_run_name=f"{args.wandb_run_prefix}-{variant}-{args.model_arch}",
     )
     print(f"=== training {variant}/{args.model_arch} -> {ckpt} ===")
-    summary = train_model(args.features, args.labels, args.stats, ckpt, cfg)
+    summary = train_model(
+        args.features, args.labels, args.stats, ckpt, cfg,
+        dataset_path=args.dataset,
+    )
     print(summary)
     return 0
 

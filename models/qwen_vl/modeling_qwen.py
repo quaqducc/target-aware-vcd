@@ -290,6 +290,13 @@ class QWenAttention(nn.Module):
             present = None
 
         if self.use_logn_attn and not self.training:
+            # Re-materialize if meta tensor (transformers 5.x lazy init)
+            if getattr(self.logn_tensor, "is_meta", False):
+                logn_list = [
+                    math.log(i, self.seq_length) if i > self.seq_length else 1
+                    for i in range(1, 32768)
+                ]
+                self.logn_tensor = torch.tensor(logn_list)[None, :, None, None]
             if self.logn_tensor.device != query.device or self.logn_tensor.dtype != query.dtype:
                 self.logn_tensor = self.logn_tensor.to(query.device).type_as(query)
             seq_start = key.size(1) - query.size(1)
@@ -1193,6 +1200,11 @@ class RotaryEmbedding(torch.nn.Module):
 
     def update_rotary_pos_emb_cache(self, max_seq_len, offset=0, ntk_alpha=1.0):
         seqlen = max_seq_len + offset
+        # Re-materialize inv_freq if it is a meta tensor (transformers 5.x lazy init)
+        if getattr(self.inv_freq, "is_meta", False):
+            self.inv_freq = 1.0 / (
+                self.base ** (torch.arange(0, self.dim, 2).float() / self.dim)
+            )
         if seqlen > self._seq_len_cached or ntk_alpha != self._ntk_alpha_cached:
             base = self.base * ntk_alpha ** (self.dim / (self.dim - 2))
             self.inv_freq = 1.0 / (

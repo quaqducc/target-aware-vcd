@@ -35,3 +35,6 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local logit logs / label datasets (tens of GB, backed up separately)
+data/

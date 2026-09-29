@@ -9,9 +9,15 @@ from pathlib import Path
 from typing import Any
 
 
+_MAX_HASH_BYTES = 100 * 1024 * 1024  # skip files >100MB to avoid OOM
+
+
 def _sha256_short(path) -> str | None:
     try:
-        return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
+        p = Path(path)
+        if p.stat().st_size > _MAX_HASH_BYTES:
+            return None
+        return hashlib.sha256(p.read_bytes()).hexdigest()[:12]
     except Exception:
         return None
 

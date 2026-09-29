@@ -1,0 +1,37 @@
+{
+  "run_id": "moondream2_n700_2026-08-31",
+  "model": "moondream2",
+  "model_full": "vikhyatk/moondream2",
+  "eval_set": "n700",
+  "n_samples": 700,
+  "methods": ["regular", "vcd", "lgvcd", "icd", "sid"],
+  "config": {
+    "seed": 42,
+    "greedy": true,
+    "cd_alpha": 0.5,
+    "cd_beta": 0.1,
+    "noise_step": 500,
+    "max_new_tokens": 256,
+    "lgvcd_ckpt": "checkpoints/lgvcd_new/moondream2/best.pt",
+    "lgvcd_stats": "checkpoints/lgvcd_new/moondream2/feature_stats.json",
+    "question_file": "eval_sets/n700/questions_700.jsonl",
+    "image_dir": "/root/coco_val2014"
+  },
+  "env": {
+    "platform": "Vast.ai RTX 3090",
+    "venv": "/root/venv_moondream",
+    "python": "3.12.3",
+    "transformers": "4.44.2",
+    "tokenizers": "0.19.1",
+    "hf_home": "/workspace/.hf_home"
+  },
+  "chair_results": {
+    "regular": {"CHAIRs": 35.0, "CHAIRi": 15.15, "Recall": 69.81, "Precision": 81.02},
+    "vcd":     {"CHAIRs": 34.7, "CHAIRi": 13.58, "Recall": 69.86, "Precision": 82.39},
+    "lgvcd":   {"CHAIRs": 32.4, "CHAIRi": 16.98, "Recall": 65.17, "Precision": 81.55},
+    "icd":     {"CHAIRs": 35.4, "CHAIRi": 16.06, "Recall": 66.87, "Precision": 80.67},
+    "sid":     {"CHAIRs": 35.7, "CHAIRi": 15.38, "Recall": 69.76, "Precision": 80.66}
+  },
+  "notes": "LGVCD best on CHAIRs (32.4%) but not CHAIRi; VCD best on CHAIRi (13.58%). transformers==4.44.2 required for moondream2 compatibility (pad_token_id issue in >=5.x).",
+  "timestamp": "2026-08-31 04:14 GMT+7"
+}

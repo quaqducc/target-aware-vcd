@@ -58,15 +58,38 @@ def _seed_everything(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def _sid_suppress_llava(model, pixel_values: torch.Tensor, suppress_ratio: float = 0.5) -> torch.Tensor:
+    """SID negative embedding for LLaVA: suppress top-L2-norm visual tokens after projection."""
+    cfg = model.config
+    layer = cfg.vision_feature_layer
+    strategy = getattr(cfg, "vision_feature_select_strategy", "default")
+
+    with torch.no_grad():
+        image_outputs = model.vision_tower(pixel_values, output_hidden_states=True)
+        feat = image_outputs.hidden_states[layer]
+        if strategy == "default":
+            feat = feat[:, 1:]  # drop CLS token
+        # Pass feat directly; don't cast to parameter dtype — int4 quantized projectors
+        # store weights as uint8 internally but compute in float16 via bitsandbytes.
+        projected = model.multi_modal_projector(feat)  # (1, N, hidden_dim)
+
+    importance = projected[0].norm(dim=-1)  # (N,)
+    n_suppress = max(1, int(projected.shape[1] * suppress_ratio))
+    suppress_idx = importance.topk(n_suppress).indices
+    neg = projected.clone()
+    neg[0, suppress_idx, :] = 0.0
+    return neg
+
+
 def _build_prompt(question: str) -> str:
     return f"USER: <image>\n{question} Answer:\nASSISTANT:"
 
 
 def _decode_pred(pred_ids: torch.Tensor, tokenizer, prompt_len: int) -> str:
-    return tokenizer.decode(
-        pred_ids[prompt_len:].cpu(),
-        skip_special_tokens=True,
-    ).strip()
+    ids = pred_ids[prompt_len:].cpu().tolist()
+    total_vocab = len(tokenizer)  # SP base + added tokens (e.g. <image> at 32000)
+    ids = [i for i in ids if 0 <= i < total_vocab]
+    return tokenizer.decode(ids, skip_special_tokens=True).strip()
 
 
 def _load_gt_tokens(instances_file: str, tokenizer) -> dict[int, list]:
@@ -219,6 +242,17 @@ def eval_model(args: argparse.Namespace) -> None:
     answers_file = os.path.expanduser(args.answers_file)
     os.makedirs(os.path.dirname(os.path.abspath(answers_file)), exist_ok=True)
 
+    # Resume: collect already-processed question IDs from existing output.
+    done_ids: set[int] = set()
+    if args.resume and os.path.exists(answers_file):
+        with open(answers_file, encoding="utf-8") as _rf:
+            for _rl in _rf:
+                try:
+                    done_ids.add(json.loads(_rl)["question_id"])
+                except Exception:
+                    pass
+        _LOG.info("Resume: %d/%d questions already done.", len(done_ids), len(questions))
+
     log_path = os.path.expanduser(args.log_jsonl) if args.log_jsonl else None
     if log_path:
         Path(log_path).parent.mkdir(parents=True, exist_ok=True)
@@ -226,9 +260,12 @@ def eval_model(args: argparse.Namespace) -> None:
 
     device = _first_param_device(model)
 
-    with open(answers_file, "w", encoding="utf-8") as ans_file:
+    _file_mode = "a" if args.resume and done_ids else "w"
+    with open(answers_file, _file_mode, encoding="utf-8") as ans_file:
         for sample_idx, line in enumerate(tqdm(questions), start=1):
             idx = line["question_id"]
+            if idx in done_ids:
+                continue
             image_file = line["image"]
             question = line["text"]
             image_path = resolve_mscoco_image_path(args.image_folder, image_file)
@@ -314,7 +351,12 @@ def eval_model(args: argparse.Namespace) -> None:
             set_min_new_tokens(args.min_new_tokens)
             _seed_everything(args.seed)
             if args.use_cd:
-                if args.cd_method != "icd":
+                if args.cd_method == "sid":
+                    sid_neg_emb = _sid_suppress_llava(model, pixel_values, args.sid_suppress_ratio)
+                    gen_kwargs["images_cd"] = pixel_values
+                    gen_kwargs["sid_emb"] = sid_neg_emb
+                    gen_kwargs["sid_module"] = model.multi_modal_projector
+                elif args.cd_method != "icd":
                     gen_kwargs["images_cd"] = pixel_values_cd
                 gen_kwargs["cd_alpha"] = args.cd_alpha
                 gen_kwargs["cd_beta"] = args.cd_beta
@@ -399,6 +441,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-new-tokens", type=int, default=512)
     p.add_argument("--min-new-tokens", type=int, default=128)
     p.add_argument("--max-samples", type=int, default=None)
+    p.add_argument("--resume", action="store_true", default=False,
+                   help="Append to existing output, skipping already-processed question IDs.")
     p.add_argument("--greedy", action="store_true", default=False)
     p.add_argument("--repetition-penalty", type=float, default=1.1)
     p.add_argument(
@@ -450,11 +494,13 @@ def _build_parser() -> argparse.ArgumentParser:
         "--cd-method",
         type=str,
         default="base",
-        choices=["base", "lgvcd", "icd", "tavcd", "maskcd"],
-        help="Contrastive decoding variant: base=VCD, lgvcd=LGVCD, icd=ICD, tavcd=TAVCD, maskcd=MaskCD.",
+        choices=["base", "lgvcd", "icd", "tavcd", "maskcd", "sid"],
+        help="Contrastive decoding variant: base=VCD, lgvcd=LGVCD, icd=ICD, tavcd=TAVCD, maskcd=MaskCD, sid=SID.",
     )
     p.add_argument("--maskcd-heads", type=str, default=None,
                    help="Path to image heads JSON for MaskCD (profile_llava_image_heads.py).")
+    p.add_argument("--sid-suppress-ratio", type=float, default=0.5,
+                   help="Fraction of visual tokens to zero-out for SID negative branch.")
     p.add_argument("--noise-step", type=int, default=500)
     p.add_argument("--cd-alpha", type=float, default=0.5)
     p.add_argument("--cd-beta", type=float, default=0.1)

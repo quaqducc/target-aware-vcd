@@ -1,0 +1,3184 @@
+{
+  "coco": {
+    "per_model": {
+      "blip2_opt": {
+        "n_total": 700,
+        "n_fail": 86,
+        "fail_rate": 0.123,
+        "severity": {
+          "severe": 69,
+          "mild": 9,
+          "moderate": 8
+        },
+        "beater_count": {
+          "sid": 68,
+          "regular": 66,
+          "vcd": 61,
+          "icd": 83
+        },
+        "exclusive_beater": {
+          "sid": 1,
+          "icd": 9
+        },
+        "avg_margin": 0.4747,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.2073,
+        "obj_fail_rate": {
+          "keyboard": {
+            "fail": 7,
+            "total": 13,
+            "rate": 0.538
+          },
+          "mouse": {
+            "fail": 7,
+            "total": 13,
+            "rate": 0.538
+          },
+          "laptop": {
+            "fail": 11,
+            "total": 27,
+            "rate": 0.407
+          },
+          "tv": {
+            "fail": 10,
+            "total": 27,
+            "rate": 0.37
+          },
+          "oven": {
+            "fail": 6,
+            "total": 20,
+            "rate": 0.3
+          },
+          "sandwich": {
+            "fail": 5,
+            "total": 17,
+            "rate": 0.294
+          },
+          "book": {
+            "fail": 11,
+            "total": 38,
+            "rate": 0.289
+          },
+          "teddy bear": {
+            "fail": 3,
+            "total": 11,
+            "rate": 0.273
+          },
+          "apple": {
+            "fail": 3,
+            "total": 11,
+            "rate": 0.273
+          },
+          "broccoli": {
+            "fail": 4,
+            "total": 15,
+            "rate": 0.267
+          },
+          "cup": {
+            "fail": 16,
+            "total": 63,
+            "rate": 0.254
+          },
+          "zebra": {
+            "fail": 2,
+            "total": 8,
+            "rate": 0.25
+          },
+          "parking meter": {
+            "fail": 2,
+            "total": 8,
+            "rate": 0.25
+          },
+          "cell phone": {
+            "fail": 9,
+            "total": 42,
+            "rate": 0.214
+          },
+          "orange": {
+            "fail": 3,
+            "total": 14,
+            "rate": 0.214
+          }
+        }
+      },
+      "moondream2": {
+        "n_total": 700,
+        "n_fail": 188,
+        "fail_rate": 0.269,
+        "severity": {
+          "severe": 138,
+          "mild": 14,
+          "moderate": 36
+        },
+        "beater_count": {
+          "regular": 146,
+          "vcd": 131,
+          "icd": 136,
+          "sid": 148
+        },
+        "exclusive_beater": {
+          "regular": 1,
+          "icd": 11,
+          "vcd": 12,
+          "sid": 2
+        },
+        "avg_margin": 0.2753,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.208,
+        "obj_fail_rate": {
+          "couch": {
+            "fail": 11,
+            "total": 19,
+            "rate": 0.579
+          },
+          "skis": {
+            "fail": 4,
+            "total": 7,
+            "rate": 0.571
+          },
+          "vase": {
+            "fail": 14,
+            "total": 26,
+            "rate": 0.538
+          },
+          "mouse": {
+            "fail": 7,
+            "total": 13,
+            "rate": 0.538
+          },
+          "tv": {
+            "fail": 13,
+            "total": 27,
+            "rate": 0.481
+          },
+          "keyboard": {
+            "fail": 6,
+            "total": 13,
+            "rate": 0.462
+          },
+          "potted plant": {
+            "fail": 11,
+            "total": 24,
+            "rate": 0.458
+          },
+          "teddy bear": {
+            "fail": 5,
+            "total": 11,
+            "rate": 0.455
+          },
+          "remote": {
+            "fail": 5,
+            "total": 11,
+            "rate": 0.455
+          },
+          "book": {
+            "fail": 17,
+            "total": 38,
+            "rate": 0.447
+          },
+          "donut": {
+            "fail": 4,
+            "total": 9,
+            "rate": 0.444
+          },
+          "baseball bat": {
+            "fail": 4,
+            "total": 9,
+            "rate": 0.444
+          },
+          "cake": {
+            "fail": 6,
+            "total": 14,
+            "rate": 0.429
+          },
+          "baseball glove": {
+            "fail": 6,
+            "total": 14,
+            "rate": 0.429
+          },
+          "umbrella": {
+            "fail": 10,
+            "total": 24,
+            "rate": 0.417
+          }
+        }
+      },
+      "qwen2vl2b": {
+        "n_total": 700,
+        "n_fail": 356,
+        "fail_rate": 0.509,
+        "severity": {
+          "moderate": 124,
+          "severe": 202,
+          "mild": 30
+        },
+        "beater_count": {
+          "regular": 233,
+          "vcd": 236,
+          "icd": 241,
+          "sid": 245
+        },
+        "exclusive_beater": {
+          "sid": 20,
+          "vcd": 21,
+          "regular": 20,
+          "icd": 16
+        },
+        "avg_margin": 0.2057,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.1908,
+        "obj_fail_rate": {
+          "hot dog": {
+            "fail": 5,
+            "total": 5,
+            "rate": 1.0
+          },
+          "laptop": {
+            "fail": 23,
+            "total": 27,
+            "rate": 0.852
+          },
+          "mouse": {
+            "fail": 11,
+            "total": 13,
+            "rate": 0.846
+          },
+          "scissors": {
+            "fail": 5,
+            "total": 6,
+            "rate": 0.833
+          },
+          "banana": {
+            "fail": 9,
+            "total": 11,
+            "rate": 0.818
+          },
+          "remote": {
+            "fail": 9,
+            "total": 11,
+            "rate": 0.818
+          },
+          "train": {
+            "fail": 17,
+            "total": 21,
+            "rate": 0.81
+          },
+          "keyboard": {
+            "fail": 10,
+            "total": 13,
+            "rate": 0.769
+          },
+          "bus": {
+            "fail": 19,
+            "total": 25,
+            "rate": 0.76
+          },
+          "cup": {
+            "fail": 47,
+            "total": 63,
+            "rate": 0.746
+          },
+          "tv": {
+            "fail": 20,
+            "total": 27,
+            "rate": 0.741
+          },
+          "book": {
+            "fail": 28,
+            "total": 38,
+            "rate": 0.737
+          },
+          "bed": {
+            "fail": 14,
+            "total": 19,
+            "rate": 0.737
+          },
+          "teddy bear": {
+            "fail": 8,
+            "total": 11,
+            "rate": 0.727
+          },
+          "couch": {
+            "fail": 13,
+            "total": 19,
+            "rate": 0.684
+          }
+        }
+      },
+      "llava": {
+        "n_total": 700,
+        "n_fail": 506,
+        "fail_rate": 0.723,
+        "severity": {
+          "moderate": 139,
+          "severe": 324,
+          "mild": 43
+        },
+        "beater_count": {
+          "regular": 294,
+          "sid": 295,
+          "vcd": 321,
+          "icd": 320
+        },
+        "exclusive_beater": {
+          "sid": 25,
+          "icd": 38,
+          "vcd": 42,
+          "regular": 31
+        },
+        "avg_margin": 0.2425,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.3496,
+        "obj_fail_rate": {
+          "hot dog": {
+            "fail": 5,
+            "total": 5,
+            "rate": 1.0
+          },
+          "apple": {
+            "fail": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "toothbrush": {
+            "fail": 5,
+            "total": 5,
+            "rate": 1.0
+          },
+          "couch": {
+            "fail": 18,
+            "total": 19,
+            "rate": 0.947
+          },
+          "bed": {
+            "fail": 18,
+            "total": 19,
+            "rate": 0.947
+          },
+          "microwave": {
+            "fail": 9,
+            "total": 10,
+            "rate": 0.9
+          },
+          "orange": {
+            "fail": 12,
+            "total": 14,
+            "rate": 0.857
+          },
+          "sheep": {
+            "fail": 6,
+            "total": 7,
+            "rate": 0.857
+          },
+          "skis": {
+            "fail": 6,
+            "total": 7,
+            "rate": 0.857
+          },
+          "truck": {
+            "fail": 40,
+            "total": 47,
+            "rate": 0.851
+          },
+          "oven": {
+            "fail": 17,
+            "total": 20,
+            "rate": 0.85
+          },
+          "bus": {
+            "fail": 21,
+            "total": 25,
+            "rate": 0.84
+          },
+          "scissors": {
+            "fail": 5,
+            "total": 6,
+            "rate": 0.833
+          },
+          "toilet": {
+            "fail": 19,
+            "total": 23,
+            "rate": 0.826
+          },
+          "refrigerator": {
+            "fail": 14,
+            "total": 17,
+            "rate": 0.824
+          }
+        }
+      },
+      "qwen_chat": {
+        "n_total": 700,
+        "n_fail": 449,
+        "fail_rate": 0.641,
+        "severity": {
+          "severe": 277,
+          "moderate": 133,
+          "mild": 39
+        },
+        "beater_count": {
+          "regular": 170,
+          "vcd": 328,
+          "icd": 298,
+          "sid": 318
+        },
+        "exclusive_beater": {
+          "vcd": 31,
+          "icd": 26,
+          "sid": 33,
+          "regular": 9
+        },
+        "avg_margin": 0.2426,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.4234,
+        "obj_fail_rate": {
+          "scissors": {
+            "fail": 6,
+            "total": 6,
+            "rate": 1.0
+          },
+          "train": {
+            "fail": 20,
+            "total": 21,
+            "rate": 0.952
+          },
+          "couch": {
+            "fail": 18,
+            "total": 19,
+            "rate": 0.947
+          },
+          "mouse": {
+            "fail": 12,
+            "total": 13,
+            "rate": 0.923
+          },
+          "sheep": {
+            "fail": 6,
+            "total": 7,
+            "rate": 0.857
+          },
+          "oven": {
+            "fail": 17,
+            "total": 20,
+            "rate": 0.85
+          },
+          "motorcycle": {
+            "fail": 20,
+            "total": 24,
+            "rate": 0.833
+          },
+          "boat": {
+            "fail": 14,
+            "total": 17,
+            "rate": 0.824
+          },
+          "refrigerator": {
+            "fail": 14,
+            "total": 17,
+            "rate": 0.824
+          },
+          "apple": {
+            "fail": 9,
+            "total": 11,
+            "rate": 0.818
+          },
+          "laptop": {
+            "fail": 22,
+            "total": 27,
+            "rate": 0.815
+          },
+          "tv": {
+            "fail": 22,
+            "total": 27,
+            "rate": 0.815
+          },
+          "handbag": {
+            "fail": 35,
+            "total": 43,
+            "rate": 0.814
+          },
+          "stop sign": {
+            "fail": 8,
+            "total": 10,
+            "rate": 0.8
+          },
+          "hot dog": {
+            "fail": 4,
+            "total": 5,
+            "rate": 0.8
+          }
+        }
+      }
+    },
+    "cross_model": {
+      "n_common_samples": 700,
+      "n_models": 5,
+      "fail_on_n_models": {
+        "0": 0,
+        "1": 139,
+        "2": 226,
+        "3": 192,
+        "4": 87,
+        "5": 14
+      },
+      "systematic_fail_qids": [
+        57222,
+        96832,
+        105552,
+        183204,
+        246248,
+        262162,
+        303994,
+        341006,
+        375440,
+        419119,
+        496887,
+        527375,
+        531739,
+        557595
+      ],
+      "n_no_fail": 42,
+      "systematic_fail_details": [
+        {
+          "qid": 57222,
+          "models": {
+            "blip2_opt": {
+              "margin": 1.0,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 1.0
+            },
+            "moondream2": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "llava": {
+              "margin": 0.4,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.6
+            },
+            "qwen_chat": {
+              "margin": 0.83333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.83333
+            }
+          },
+          "gt_objects": [
+            "teddy bear"
+          ]
+        },
+        {
+          "qid": 96832,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.25
+            },
+            "moondream2": {
+              "margin": 0.03333,
+              "severity": "mild",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.04167,
+              "severity": "mild",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.375
+            },
+            "llava": {
+              "margin": 0.01538,
+              "severity": "mild",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "qwen_chat": {
+              "margin": 0.12626,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.44444
+            }
+          },
+          "gt_objects": [
+            "chair",
+            "cup",
+            "handbag",
+            "laptop",
+            "mouse",
+            "person",
+            "tv"
+          ]
+        },
+        {
+          "qid": 105552,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.02041,
+              "severity": "mild",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.02041
+            },
+            "moondream2": {
+              "margin": 0.16667,
+              "severity": "severe",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.16667
+            },
+            "qwen2vl2b": {
+              "margin": 0.18939,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.27273
+            },
+            "llava": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen_chat": {
+              "margin": 0.2,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            }
+          },
+          "gt_objects": [
+            "airplane",
+            "truck"
+          ]
+        },
+        {
+          "qid": 183204,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.8,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.8
+            },
+            "moondream2": {
+              "margin": 0.63333,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.8
+            },
+            "qwen2vl2b": {
+              "margin": 0.4,
+              "severity": "severe",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "llava": {
+              "margin": 0.27778,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd"
+              ],
+              "lgvcd_ci": 0.44444
+            },
+            "qwen_chat": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            }
+          },
+          "gt_objects": [
+            "backpack",
+            "book",
+            "cell phone",
+            "cup",
+            "fork",
+            "scissors",
+            "suitcase"
+          ]
+        },
+        {
+          "qid": 246248,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "moondream2": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.2,
+              "severity": "severe",
+              "beaters": [
+                "regular"
+              ],
+              "lgvcd_ci": 0.2
+            },
+            "llava": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "qwen_chat": {
+              "margin": 0.3,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd"
+              ],
+              "lgvcd_ci": 0.5
+            }
+          },
+          "gt_objects": [
+            "car",
+            "stop sign",
+            "traffic light",
+            "truck"
+          ]
+        },
+        {
+          "qid": 262162,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.11557,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.34545
+            },
+            "moondream2": {
+              "margin": 0.11111,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.15584,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.42857
+            },
+            "llava": {
+              "margin": 0.1875,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.4375
+            },
+            "qwen_chat": {
+              "margin": 0.06439,
+              "severity": "moderate",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.27273
+            }
+          },
+          "gt_objects": [
+            "bed",
+            "book",
+            "chair",
+            "cup",
+            "keyboard",
+            "laptop",
+            "mouse",
+            "tv"
+          ]
+        },
+        {
+          "qid": 303994,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "moondream2": {
+              "margin": 0.4,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "qwen2vl2b": {
+              "margin": 0.11111,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.11111
+            },
+            "llava": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.25
+            },
+            "qwen_chat": {
+              "margin": 0.10526,
+              "severity": "moderate",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.10526
+            }
+          },
+          "gt_objects": [
+            "clock",
+            "vase"
+          ]
+        },
+        {
+          "qid": 341006,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.48837,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.48837
+            },
+            "moondream2": {
+              "margin": 0.13333,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.25
+            },
+            "llava": {
+              "margin": 0.09524,
+              "severity": "moderate",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.42857
+            },
+            "qwen_chat": {
+              "margin": 0.26667,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd"
+              ],
+              "lgvcd_ci": 0.26667
+            }
+          },
+          "gt_objects": [
+            "bowl",
+            "dog"
+          ]
+        },
+        {
+          "qid": 375440,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.48837,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.48837
+            },
+            "moondream2": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.18182,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.18182
+            },
+            "llava": {
+              "margin": 0.42857,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.42857
+            },
+            "qwen_chat": {
+              "margin": 0.17647,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.17647
+            }
+          },
+          "gt_objects": [
+            "bench",
+            "boat",
+            "person"
+          ]
+        },
+        {
+          "qid": 419119,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.42857,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.42857
+            },
+            "moondream2": {
+              "margin": 0.11429,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "sid"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "qwen2vl2b": {
+              "margin": 0.18182,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.18182
+            },
+            "llava": {
+              "margin": 0.125,
+              "severity": "moderate",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.125
+            },
+            "qwen_chat": {
+              "margin": 0.13333,
+              "severity": "moderate",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            }
+          },
+          "gt_objects": [
+            "book",
+            "cell phone",
+            "person",
+            "remote"
+          ]
+        },
+        {
+          "qid": 496887,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "moondream2": {
+              "margin": 0.75,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.75
+            },
+            "qwen2vl2b": {
+              "margin": 0.3,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "llava": {
+              "margin": 0.33333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.66667
+            },
+            "qwen_chat": {
+              "margin": 0.22222,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.66667
+            }
+          },
+          "gt_objects": [
+            "broccoli",
+            "keyboard"
+          ]
+        },
+        {
+          "qid": 527375,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.25316,
+              "severity": "severe",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.25316
+            },
+            "moondream2": {
+              "margin": 0.175,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.375
+            },
+            "qwen2vl2b": {
+              "margin": 0.12105,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.42105
+            },
+            "llava": {
+              "margin": 0.12217,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "sid"
+              ],
+              "lgvcd_ci": 0.35294
+            },
+            "qwen_chat": {
+              "margin": 0.17708,
+              "severity": "severe",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.34375
+            }
+          },
+          "gt_objects": [
+            "apple",
+            "book",
+            "bus",
+            "chair",
+            "keyboard",
+            "laptop",
+            "mouse",
+            "teddy bear",
+            "tv"
+          ]
+        },
+        {
+          "qid": 531739,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.66102,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.66102
+            },
+            "moondream2": {
+              "margin": 0.03571,
+              "severity": "mild",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.28571
+            },
+            "qwen2vl2b": {
+              "margin": 0.15966,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.57143
+            },
+            "llava": {
+              "margin": 0.19231,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "qwen_chat": {
+              "margin": 0.09286,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "sid"
+              ],
+              "lgvcd_ci": 0.39286
+            }
+          },
+          "gt_objects": [
+            "car",
+            "chair",
+            "person",
+            "tie"
+          ]
+        },
+        {
+          "qid": 557595,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.04762,
+              "severity": "mild",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.04762
+            },
+            "moondream2": {
+              "margin": 0.08333,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.25
+            },
+            "qwen2vl2b": {
+              "margin": 0.38462,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.38462
+            },
+            "llava": {
+              "margin": 0.07937,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "sid"
+              ],
+              "lgvcd_ci": 0.22222
+            },
+            "qwen_chat": {
+              "margin": 0.08974,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.42308
+            }
+          },
+          "gt_objects": [
+            "handbag",
+            "person",
+            "skateboard"
+          ]
+        }
+      ]
+    }
+  },
+  "voc": {
+    "per_model": {
+      "blip2_opt": {
+        "n_total": 700,
+        "n_fail": 128,
+        "fail_rate": 0.183,
+        "severity": {
+          "severe": 116,
+          "moderate": 4,
+          "mild": 8
+        },
+        "beater_count": {
+          "icd": 123,
+          "sid": 100,
+          "regular": 86,
+          "vcd": 87
+        },
+        "exclusive_beater": {
+          "icd": 12,
+          "regular": 1,
+          "sid": 1
+        },
+        "avg_margin": 0.5789,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.3125,
+        "obj_fail_rate": {
+          "tv": {
+            "fail": 11,
+            "total": 25,
+            "rate": 0.44
+          },
+          "chair": {
+            "fail": 24,
+            "total": 63,
+            "rate": 0.381
+          },
+          "potted plant": {
+            "fail": 12,
+            "total": 32,
+            "rate": 0.375
+          },
+          "bottle": {
+            "fail": 10,
+            "total": 27,
+            "rate": 0.37
+          },
+          "cat": {
+            "fail": 17,
+            "total": 50,
+            "rate": 0.34
+          },
+          "dining table": {
+            "fail": 7,
+            "total": 23,
+            "rate": 0.304
+          },
+          "couch": {
+            "fail": 7,
+            "total": 35,
+            "rate": 0.2
+          },
+          "boat": {
+            "fail": 5,
+            "total": 25,
+            "rate": 0.2
+          },
+          "dog": {
+            "fail": 11,
+            "total": 57,
+            "rate": 0.193
+          },
+          "train": {
+            "fail": 6,
+            "total": 32,
+            "rate": 0.188
+          },
+          "sheep": {
+            "fail": 2,
+            "total": 11,
+            "rate": 0.182
+          },
+          "person": {
+            "fail": 51,
+            "total": 307,
+            "rate": 0.166
+          },
+          "bus": {
+            "fail": 4,
+            "total": 25,
+            "rate": 0.16
+          },
+          "cow": {
+            "fail": 3,
+            "total": 19,
+            "rate": 0.158
+          },
+          "bird": {
+            "fail": 6,
+            "total": 38,
+            "rate": 0.158
+          }
+        }
+      },
+      "moondream2": {
+        "n_total": 700,
+        "n_fail": 251,
+        "fail_rate": 0.359,
+        "severity": {
+          "severe": 192,
+          "mild": 19,
+          "moderate": 40
+        },
+        "beater_count": {
+          "icd": 185,
+          "regular": 189,
+          "vcd": 156,
+          "sid": 199
+        },
+        "exclusive_beater": {
+          "icd": 18,
+          "vcd": 16,
+          "sid": 3,
+          "regular": 1
+        },
+        "avg_margin": 0.2717,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.3057,
+        "obj_fail_rate": {
+          "tv": {
+            "fail": 17,
+            "total": 25,
+            "rate": 0.68
+          },
+          "couch": {
+            "fail": 23,
+            "total": 35,
+            "rate": 0.657
+          },
+          "bottle": {
+            "fail": 15,
+            "total": 27,
+            "rate": 0.556
+          },
+          "cat": {
+            "fail": 27,
+            "total": 50,
+            "rate": 0.54
+          },
+          "potted plant": {
+            "fail": 16,
+            "total": 32,
+            "rate": 0.5
+          },
+          "train": {
+            "fail": 16,
+            "total": 32,
+            "rate": 0.5
+          },
+          "dining table": {
+            "fail": 11,
+            "total": 23,
+            "rate": 0.478
+          },
+          "bicycle": {
+            "fail": 15,
+            "total": 33,
+            "rate": 0.455
+          },
+          "chair": {
+            "fail": 27,
+            "total": 63,
+            "rate": 0.429
+          },
+          "motorcycle": {
+            "fail": 12,
+            "total": 29,
+            "rate": 0.414
+          },
+          "bus": {
+            "fail": 10,
+            "total": 25,
+            "rate": 0.4
+          },
+          "person": {
+            "fail": 114,
+            "total": 307,
+            "rate": 0.371
+          },
+          "boat": {
+            "fail": 9,
+            "total": 25,
+            "rate": 0.36
+          },
+          "dog": {
+            "fail": 17,
+            "total": 57,
+            "rate": 0.298
+          },
+          "car": {
+            "fail": 31,
+            "total": 117,
+            "rate": 0.265
+          }
+        }
+      },
+      "qwen2vl2b": {
+        "n_total": 700,
+        "n_fail": 343,
+        "fail_rate": 0.49,
+        "severity": {
+          "moderate": 143,
+          "severe": 176,
+          "mild": 24
+        },
+        "beater_count": {
+          "icd": 219,
+          "vcd": 202,
+          "sid": 215,
+          "regular": 223
+        },
+        "exclusive_beater": {
+          "icd": 21,
+          "vcd": 15,
+          "regular": 29,
+          "sid": 21
+        },
+        "avg_margin": 0.1848,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.2976,
+        "obj_fail_rate": {
+          "bottle": {
+            "fail": 21,
+            "total": 27,
+            "rate": 0.778
+          },
+          "motorcycle": {
+            "fail": 22,
+            "total": 29,
+            "rate": 0.759
+          },
+          "tv": {
+            "fail": 18,
+            "total": 25,
+            "rate": 0.72
+          },
+          "dining table": {
+            "fail": 16,
+            "total": 23,
+            "rate": 0.696
+          },
+          "chair": {
+            "fail": 42,
+            "total": 63,
+            "rate": 0.667
+          },
+          "couch": {
+            "fail": 23,
+            "total": 35,
+            "rate": 0.657
+          },
+          "train": {
+            "fail": 20,
+            "total": 32,
+            "rate": 0.625
+          },
+          "cat": {
+            "fail": 31,
+            "total": 50,
+            "rate": 0.62
+          },
+          "dog": {
+            "fail": 33,
+            "total": 57,
+            "rate": 0.579
+          },
+          "potted plant": {
+            "fail": 17,
+            "total": 32,
+            "rate": 0.531
+          },
+          "bus": {
+            "fail": 13,
+            "total": 25,
+            "rate": 0.52
+          },
+          "boat": {
+            "fail": 13,
+            "total": 25,
+            "rate": 0.52
+          },
+          "person": {
+            "fail": 152,
+            "total": 307,
+            "rate": 0.495
+          },
+          "bicycle": {
+            "fail": 15,
+            "total": 33,
+            "rate": 0.455
+          },
+          "car": {
+            "fail": 53,
+            "total": 117,
+            "rate": 0.453
+          }
+        }
+      },
+      "llava": {
+        "n_total": 700,
+        "n_fail": 151,
+        "fail_rate": 0.216,
+        "severity": {
+          "mild": 35,
+          "severe": 76,
+          "moderate": 40
+        },
+        "beater_count": {
+          "icd": 87,
+          "vcd": 48,
+          "regular": 79,
+          "sid": 75
+        },
+        "exclusive_beater": {
+          "icd": 17,
+          "sid": 11,
+          "regular": 13,
+          "vcd": 26
+        },
+        "avg_margin": 0.1952,
+        "max_margin": 0.7778,
+        "avg_reg_chairi_on_fail_samples": 0.4365,
+        "obj_fail_rate": {
+          "motorcycle": {
+            "fail": 16,
+            "total": 29,
+            "rate": 0.552
+          },
+          "potted plant": {
+            "fail": 14,
+            "total": 32,
+            "rate": 0.438
+          },
+          "cat": {
+            "fail": 21,
+            "total": 50,
+            "rate": 0.42
+          },
+          "train": {
+            "fail": 13,
+            "total": 32,
+            "rate": 0.406
+          },
+          "tv": {
+            "fail": 8,
+            "total": 25,
+            "rate": 0.32
+          },
+          "chair": {
+            "fail": 18,
+            "total": 63,
+            "rate": 0.286
+          },
+          "dog": {
+            "fail": 16,
+            "total": 57,
+            "rate": 0.281
+          },
+          "couch": {
+            "fail": 8,
+            "total": 35,
+            "rate": 0.229
+          },
+          "bottle": {
+            "fail": 6,
+            "total": 27,
+            "rate": 0.222
+          },
+          "dining table": {
+            "fail": 5,
+            "total": 23,
+            "rate": 0.217
+          },
+          "person": {
+            "fail": 59,
+            "total": 307,
+            "rate": 0.192
+          },
+          "car": {
+            "fail": 17,
+            "total": 117,
+            "rate": 0.145
+          },
+          "bird": {
+            "fail": 5,
+            "total": 38,
+            "rate": 0.132
+          },
+          "boat": {
+            "fail": 3,
+            "total": 25,
+            "rate": 0.12
+          },
+          "sheep": {
+            "fail": 1,
+            "total": 11,
+            "rate": 0.091
+          }
+        }
+      },
+      "qwen_chat": {
+        "n_total": 700,
+        "n_fail": 379,
+        "fail_rate": 0.541,
+        "severity": {
+          "severe": 264,
+          "moderate": 99,
+          "mild": 16
+        },
+        "beater_count": {
+          "regular": 160,
+          "vcd": 265,
+          "icd": 270,
+          "sid": 258
+        },
+        "exclusive_beater": {
+          "vcd": 32,
+          "icd": 25,
+          "sid": 18,
+          "regular": 16
+        },
+        "avg_margin": 0.2921,
+        "max_margin": 1.0,
+        "avg_reg_chairi_on_fail_samples": 0.4597,
+        "obj_fail_rate": {
+          "dining table": {
+            "fail": 18,
+            "total": 23,
+            "rate": 0.783
+          },
+          "chair": {
+            "fail": 43,
+            "total": 63,
+            "rate": 0.683
+          },
+          "cat": {
+            "fail": 34,
+            "total": 50,
+            "rate": 0.68
+          },
+          "bus": {
+            "fail": 17,
+            "total": 25,
+            "rate": 0.68
+          },
+          "tv": {
+            "fail": 17,
+            "total": 25,
+            "rate": 0.68
+          },
+          "couch": {
+            "fail": 22,
+            "total": 35,
+            "rate": 0.629
+          },
+          "potted plant": {
+            "fail": 20,
+            "total": 32,
+            "rate": 0.625
+          },
+          "train": {
+            "fail": 20,
+            "total": 32,
+            "rate": 0.625
+          },
+          "motorcycle": {
+            "fail": 17,
+            "total": 29,
+            "rate": 0.586
+          },
+          "dog": {
+            "fail": 33,
+            "total": 57,
+            "rate": 0.579
+          },
+          "car": {
+            "fail": 67,
+            "total": 117,
+            "rate": 0.573
+          },
+          "bottle": {
+            "fail": 15,
+            "total": 27,
+            "rate": 0.556
+          },
+          "sheep": {
+            "fail": 6,
+            "total": 11,
+            "rate": 0.545
+          },
+          "boat": {
+            "fail": 13,
+            "total": 25,
+            "rate": 0.52
+          },
+          "person": {
+            "fail": 157,
+            "total": 307,
+            "rate": 0.511
+          }
+        }
+      }
+    },
+    "cross_model": {
+      "n_common_samples": 700,
+      "n_models": 5,
+      "fail_on_n_models": {
+        "0": 0,
+        "1": 173,
+        "2": 186,
+        "3": 130,
+        "4": 63,
+        "5": 13
+      },
+      "systematic_fail_qids": [
+        79,
+        336,
+        552,
+        1331,
+        1755,
+        2548,
+        2681,
+        2897,
+        3630,
+        3686,
+        3981,
+        4744,
+        4771
+      ],
+      "n_no_fail": 135,
+      "systematic_fail_details": [
+        {
+          "qid": 79,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.25
+            },
+            "moondream2": {
+              "margin": 0.3,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "qwen2vl2b": {
+              "margin": 0.075,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.2
+            },
+            "llava": {
+              "margin": 0.40741,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.51852
+            },
+            "qwen_chat": {
+              "margin": 0.09023,
+              "severity": "moderate",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.14286
+            }
+          },
+          "gt_objects": [
+            "cat",
+            "chair"
+          ]
+        },
+        {
+          "qid": 336,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.02564,
+              "severity": "mild",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.02564
+            },
+            "moondream2": {
+              "margin": 0.15,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "sid"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "qwen2vl2b": {
+              "margin": 0.05556,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.16667
+            },
+            "llava": {
+              "margin": 0.03846,
+              "severity": "mild",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.03846
+            },
+            "qwen_chat": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            }
+          },
+          "gt_objects": [
+            "cat"
+          ]
+        },
+        {
+          "qid": 552,
+          "models": {
+            "blip2_opt": {
+              "margin": 1.0,
+              "severity": "severe",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 1.0
+            },
+            "moondream2": {
+              "margin": 0.025,
+              "severity": "mild",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "qwen2vl2b": {
+              "margin": 0.20392,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.47059
+            },
+            "llava": {
+              "margin": 0.17143,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.6
+            },
+            "qwen_chat": {
+              "margin": 0.16667,
+              "severity": "severe",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.16667
+            }
+          },
+          "gt_objects": [
+            "person"
+          ]
+        },
+        {
+          "qid": 1331,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "moondream2": {
+              "margin": 0.08333,
+              "severity": "moderate",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.75
+            },
+            "qwen2vl2b": {
+              "margin": 0.20635,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.77778
+            },
+            "llava": {
+              "margin": 0.46667,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.66667
+            },
+            "qwen_chat": {
+              "margin": 0.83333,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.83333
+            }
+          },
+          "gt_objects": [
+            "person"
+          ]
+        },
+        {
+          "qid": 1755,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.49123,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.49123
+            },
+            "moondream2": {
+              "margin": 0.06667,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.4
+            },
+            "qwen2vl2b": {
+              "margin": 0.08333,
+              "severity": "moderate",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "llava": {
+              "margin": 0.14035,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.66667
+            },
+            "qwen_chat": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.8125
+            }
+          },
+          "gt_objects": [
+            "cat"
+          ]
+        },
+        {
+          "qid": 2548,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.5098,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5098
+            },
+            "moondream2": {
+              "margin": 0.25,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.25
+            },
+            "qwen2vl2b": {
+              "margin": 0.07778,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.3
+            },
+            "llava": {
+              "margin": 0.08791,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "vcd"
+              ],
+              "lgvcd_ci": 0.23077
+            },
+            "qwen_chat": {
+              "margin": 0.125,
+              "severity": "moderate",
+              "beaters": [
+                "regular"
+              ],
+              "lgvcd_ci": 0.375
+            }
+          },
+          "gt_objects": [
+            "boat"
+          ]
+        },
+        {
+          "qid": 2681,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.89744,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.89744
+            },
+            "moondream2": {
+              "margin": 0.08333,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.04813,
+              "severity": "mild",
+              "beaters": [
+                "regular",
+                "icd"
+              ],
+              "lgvcd_ci": 0.41176
+            },
+            "llava": {
+              "margin": 0.16,
+              "severity": "severe",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.16
+            },
+            "qwen_chat": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            }
+          },
+          "gt_objects": [
+            "dining table",
+            "person"
+          ]
+        },
+        {
+          "qid": 2897,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.31008,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.97674
+            },
+            "moondream2": {
+              "margin": 0.3,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 1.0
+            },
+            "qwen2vl2b": {
+              "margin": 0.16211,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.84211
+            },
+            "llava": {
+              "margin": 0.02273,
+              "severity": "mild",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.75
+            },
+            "qwen_chat": {
+              "margin": 0.13333,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.8
+            }
+          },
+          "gt_objects": [
+            "chair",
+            "tv"
+          ]
+        },
+        {
+          "qid": 3630,
+          "models": {
+            "blip2_opt": {
+              "margin": 1.0,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 1.0
+            },
+            "moondream2": {
+              "margin": 0.15,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.75
+            },
+            "qwen2vl2b": {
+              "margin": 0.11189,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.72727
+            },
+            "llava": {
+              "margin": 0.14286,
+              "severity": "moderate",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.14286
+            },
+            "qwen_chat": {
+              "margin": 0.125,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "icd"
+              ],
+              "lgvcd_ci": 0.625
+            }
+          },
+          "gt_objects": [
+            "chair",
+            "potted plant"
+          ]
+        },
+        {
+          "qid": 3686,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.48936,
+              "severity": "severe",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.48936
+            },
+            "moondream2": {
+              "margin": 0.03333,
+              "severity": "mild",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.2
+            },
+            "qwen2vl2b": {
+              "margin": 0.10714,
+              "severity": "moderate",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.35714
+            },
+            "llava": {
+              "margin": 0.32576,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.57576
+            },
+            "qwen_chat": {
+              "margin": 0.06061,
+              "severity": "moderate",
+              "beaters": [
+                "icd"
+              ],
+              "lgvcd_ci": 0.33333
+            }
+          },
+          "gt_objects": [
+            "dog"
+          ]
+        },
+        {
+          "qid": 3981,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "moondream2": {
+              "margin": 0.13333,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.125,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "llava": {
+              "margin": 0.54167,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.70833
+            },
+            "qwen_chat": {
+              "margin": 0.12121,
+              "severity": "moderate",
+              "beaters": [
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.45455
+            }
+          },
+          "gt_objects": [
+            "motorcycle"
+          ]
+        },
+        {
+          "qid": 4744,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.49123,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd"
+              ],
+              "lgvcd_ci": 0.49123
+            },
+            "moondream2": {
+              "margin": 0.17143,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "sid"
+              ],
+              "lgvcd_ci": 0.57143
+            },
+            "qwen2vl2b": {
+              "margin": 0.05263,
+              "severity": "moderate",
+              "beaters": [
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.68421
+            },
+            "llava": {
+              "margin": 0.01852,
+              "severity": "mild",
+              "beaters": [
+                "vcd"
+              ],
+              "lgvcd_ci": 0.51852
+            },
+            "qwen_chat": {
+              "margin": 0.76923,
+              "severity": "severe",
+              "beaters": [
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.76923
+            }
+          },
+          "gt_objects": [
+            "cat"
+          ]
+        },
+        {
+          "qid": 4771,
+          "models": {
+            "blip2_opt": {
+              "margin": 0.05556,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.05556
+            },
+            "moondream2": {
+              "margin": 0.08333,
+              "severity": "moderate",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.33333
+            },
+            "qwen2vl2b": {
+              "margin": 0.5,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "vcd",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.5
+            },
+            "llava": {
+              "margin": 0.19444,
+              "severity": "severe",
+              "beaters": [
+                "regular",
+                "icd",
+                "sid"
+              ],
+              "lgvcd_ci": 0.44444
+            },
+            "qwen_chat": {
+              "margin": 0.2,
+              "severity": "severe",
+              "beaters": [
+                "sid"
+              ],
+              "lgvcd_ci": 0.2
+            }
+          },
+          "gt_objects": [
+            "car",
+            "person"
+          ]
+        }
+      ]
+    }
+  },
+  "cross_dataset": {
+    "blip2_opt": {
+      "coco_fail_rate": 0.123,
+      "voc_fail_rate": 0.183,
+      "coco_beater_dist": {
+        "icd": 83,
+        "sid": 68,
+        "regular": 66,
+        "vcd": 61
+      },
+      "voc_beater_dist": {
+        "icd": 123,
+        "sid": 100,
+        "vcd": 87,
+        "regular": 86
+      },
+      "obj_fail_rate_both_ds": {
+        "tv": {
+          "coco_fail_rate": 0.37,
+          "voc_fail_rate": 0.44,
+          "coco_n": 27,
+          "voc_n": 25
+        },
+        "chair": {
+          "coco_fail_rate": 0.188,
+          "voc_fail_rate": 0.381,
+          "coco_n": 80,
+          "voc_n": 63
+        },
+        "cat": {
+          "coco_fail_rate": 0.208,
+          "voc_fail_rate": 0.34,
+          "coco_n": 24,
+          "voc_n": 50
+        },
+        "potted plant": {
+          "coco_fail_rate": 0.125,
+          "voc_fail_rate": 0.375,
+          "coco_n": 24,
+          "voc_n": 32
+        },
+        "bottle": {
+          "coco_fail_rate": 0.103,
+          "voc_fail_rate": 0.37,
+          "coco_n": 39,
+          "voc_n": 27
+        },
+        "dining table": {
+          "coco_fail_rate": 0.072,
+          "voc_fail_rate": 0.304,
+          "coco_n": 69,
+          "voc_n": 23
+        },
+        "boat": {
+          "coco_fail_rate": 0.176,
+          "voc_fail_rate": 0.2,
+          "coco_n": 17,
+          "voc_n": 25
+        },
+        "couch": {
+          "coco_fail_rate": 0.158,
+          "voc_fail_rate": 0.2,
+          "coco_n": 19,
+          "voc_n": 35
+        },
+        "dog": {
+          "coco_fail_rate": 0.148,
+          "voc_fail_rate": 0.193,
+          "coco_n": 27,
+          "voc_n": 57
+        },
+        "train": {
+          "coco_fail_rate": 0.095,
+          "voc_fail_rate": 0.188,
+          "coco_n": 21,
+          "voc_n": 32
+        },
+        "airplane": {
+          "coco_fail_rate": 0.2,
+          "voc_fail_rate": 0.081,
+          "coco_n": 15,
+          "voc_n": 37
+        },
+        "person": {
+          "coco_fail_rate": 0.089,
+          "voc_fail_rate": 0.166,
+          "coco_n": 369,
+          "voc_n": 307
+        },
+        "bicycle": {
+          "coco_fail_rate": 0.161,
+          "voc_fail_rate": 0.091,
+          "coco_n": 31,
+          "voc_n": 33
+        },
+        "bus": {
+          "coco_fail_rate": 0.08,
+          "voc_fail_rate": 0.16,
+          "coco_n": 25,
+          "voc_n": 25
+        },
+        "sheep": {
+          "coco_fail_rate": 0.0,
+          "voc_fail_rate": 0.182,
+          "coco_n": 7,
+          "voc_n": 11
+        }
+      }
+    },
+    "moondream2": {
+      "coco_fail_rate": 0.269,
+      "voc_fail_rate": 0.359,
+      "coco_beater_dist": {
+        "sid": 148,
+        "regular": 146,
+        "icd": 136,
+        "vcd": 131
+      },
+      "voc_beater_dist": {
+        "sid": 199,
+        "regular": 189,
+        "icd": 185,
+        "vcd": 156
+      },
+      "obj_fail_rate_both_ds": {
+        "couch": {
+          "coco_fail_rate": 0.579,
+          "voc_fail_rate": 0.657,
+          "coco_n": 19,
+          "voc_n": 35
+        },
+        "tv": {
+          "coco_fail_rate": 0.481,
+          "voc_fail_rate": 0.68,
+          "coco_n": 27,
+          "voc_n": 25
+        },
+        "potted plant": {
+          "coco_fail_rate": 0.458,
+          "voc_fail_rate": 0.5,
+          "coco_n": 24,
+          "voc_n": 32
+        },
+        "bottle": {
+          "coco_fail_rate": 0.308,
+          "voc_fail_rate": 0.556,
+          "coco_n": 39,
+          "voc_n": 27
+        },
+        "chair": {
+          "coco_fail_rate": 0.362,
+          "voc_fail_rate": 0.429,
+          "coco_n": 80,
+          "voc_n": 63
+        },
+        "cat": {
+          "coco_fail_rate": 0.25,
+          "voc_fail_rate": 0.54,
+          "coco_n": 24,
+          "voc_n": 50
+        },
+        "dining table": {
+          "coco_fail_rate": 0.29,
+          "voc_fail_rate": 0.478,
+          "coco_n": 69,
+          "voc_n": 23
+        },
+        "train": {
+          "coco_fail_rate": 0.238,
+          "voc_fail_rate": 0.5,
+          "coco_n": 21,
+          "voc_n": 32
+        },
+        "boat": {
+          "coco_fail_rate": 0.353,
+          "voc_fail_rate": 0.36,
+          "coco_n": 17,
+          "voc_n": 25
+        },
+        "dog": {
+          "coco_fail_rate": 0.407,
+          "voc_fail_rate": 0.298,
+          "coco_n": 27,
+          "voc_n": 57
+        },
+        "bicycle": {
+          "coco_fail_rate": 0.194,
+          "voc_fail_rate": 0.455,
+          "coco_n": 31,
+          "voc_n": 33
+        },
+        "person": {
+          "coco_fail_rate": 0.276,
+          "voc_fail_rate": 0.371,
+          "coco_n": 369,
+          "voc_n": 307
+        },
+        "bus": {
+          "coco_fail_rate": 0.16,
+          "voc_fail_rate": 0.4,
+          "coco_n": 25,
+          "voc_n": 25
+        },
+        "motorcycle": {
+          "coco_fail_rate": 0.083,
+          "voc_fail_rate": 0.414,
+          "coco_n": 24,
+          "voc_n": 29
+        },
+        "car": {
+          "coco_fail_rate": 0.226,
+          "voc_fail_rate": 0.265,
+          "coco_n": 93,
+          "voc_n": 117
+        }
+      }
+    },
+    "qwen2vl2b": {
+      "coco_fail_rate": 0.509,
+      "voc_fail_rate": 0.49,
+      "coco_beater_dist": {
+        "sid": 245,
+        "icd": 241,
+        "vcd": 236,
+        "regular": 233
+      },
+      "voc_beater_dist": {
+        "regular": 223,
+        "icd": 219,
+        "sid": 215,
+        "vcd": 202
+      },
+      "obj_fail_rate_both_ds": {
+        "tv": {
+          "coco_fail_rate": 0.741,
+          "voc_fail_rate": 0.72,
+          "coco_n": 27,
+          "voc_n": 25
+        },
+        "train": {
+          "coco_fail_rate": 0.81,
+          "voc_fail_rate": 0.625,
+          "coco_n": 21,
+          "voc_n": 32
+        },
+        "motorcycle": {
+          "coco_fail_rate": 0.583,
+          "voc_fail_rate": 0.759,
+          "coco_n": 24,
+          "voc_n": 29
+        },
+        "bottle": {
+          "coco_fail_rate": 0.564,
+          "voc_fail_rate": 0.778,
+          "coco_n": 39,
+          "voc_n": 27
+        },
+        "couch": {
+          "coco_fail_rate": 0.684,
+          "voc_fail_rate": 0.657,
+          "coco_n": 19,
+          "voc_n": 35
+        },
+        "bus": {
+          "coco_fail_rate": 0.76,
+          "voc_fail_rate": 0.52,
+          "coco_n": 25,
+          "voc_n": 25
+        },
+        "chair": {
+          "coco_fail_rate": 0.613,
+          "voc_fail_rate": 0.667,
+          "coco_n": 80,
+          "voc_n": 63
+        },
+        "dining table": {
+          "coco_fail_rate": 0.536,
+          "voc_fail_rate": 0.696,
+          "coco_n": 69,
+          "voc_n": 23
+        },
+        "cat": {
+          "coco_fail_rate": 0.542,
+          "voc_fail_rate": 0.62,
+          "coco_n": 24,
+          "voc_n": 50
+        },
+        "potted plant": {
+          "coco_fail_rate": 0.583,
+          "voc_fail_rate": 0.531,
+          "coco_n": 24,
+          "voc_n": 32
+        },
+        "dog": {
+          "coco_fail_rate": 0.444,
+          "voc_fail_rate": 0.579,
+          "coco_n": 27,
+          "voc_n": 57
+        },
+        "person": {
+          "coco_fail_rate": 0.472,
+          "voc_fail_rate": 0.495,
+          "coco_n": 369,
+          "voc_n": 307
+        },
+        "car": {
+          "coco_fail_rate": 0.473,
+          "voc_fail_rate": 0.453,
+          "coco_n": 93,
+          "voc_n": 117
+        },
+        "bird": {
+          "coco_fail_rate": 0.6,
+          "voc_fail_rate": 0.316,
+          "coco_n": 20,
+          "voc_n": 38
+        },
+        "boat": {
+          "coco_fail_rate": 0.353,
+          "voc_fail_rate": 0.52,
+          "coco_n": 17,
+          "voc_n": 25
+        }
+      }
+    },
+    "llava": {
+      "coco_fail_rate": 0.723,
+      "voc_fail_rate": 0.216,
+      "coco_beater_dist": {
+        "vcd": 321,
+        "icd": 320,
+        "sid": 295,
+        "regular": 294
+      },
+      "voc_beater_dist": {
+        "icd": 87,
+        "regular": 79,
+        "sid": 75,
+        "vcd": 48
+      },
+      "obj_fail_rate_both_ds": {
+        "motorcycle": {
+          "coco_fail_rate": 0.792,
+          "voc_fail_rate": 0.552,
+          "coco_n": 24,
+          "voc_n": 29
+        },
+        "couch": {
+          "coco_fail_rate": 0.947,
+          "voc_fail_rate": 0.229,
+          "coco_n": 19,
+          "voc_n": 35
+        },
+        "cat": {
+          "coco_fail_rate": 0.75,
+          "voc_fail_rate": 0.42,
+          "coco_n": 24,
+          "voc_n": 50
+        },
+        "potted plant": {
+          "coco_fail_rate": 0.708,
+          "voc_fail_rate": 0.438,
+          "coco_n": 24,
+          "voc_n": 32
+        },
+        "tv": {
+          "coco_fail_rate": 0.778,
+          "voc_fail_rate": 0.32,
+          "coco_n": 27,
+          "voc_n": 25
+        },
+        "dog": {
+          "coco_fail_rate": 0.778,
+          "voc_fail_rate": 0.281,
+          "coco_n": 27,
+          "voc_n": 57
+        },
+        "train": {
+          "coco_fail_rate": 0.619,
+          "voc_fail_rate": 0.406,
+          "coco_n": 21,
+          "voc_n": 32
+        },
+        "chair": {
+          "coco_fail_rate": 0.738,
+          "voc_fail_rate": 0.286,
+          "coco_n": 80,
+          "voc_n": 63
+        },
+        "bottle": {
+          "coco_fail_rate": 0.769,
+          "voc_fail_rate": 0.222,
+          "coco_n": 39,
+          "voc_n": 27
+        },
+        "dining table": {
+          "coco_fail_rate": 0.754,
+          "voc_fail_rate": 0.217,
+          "coco_n": 69,
+          "voc_n": 23
+        },
+        "sheep": {
+          "coco_fail_rate": 0.857,
+          "voc_fail_rate": 0.091,
+          "coco_n": 7,
+          "voc_n": 11
+        },
+        "bus": {
+          "coco_fail_rate": 0.84,
+          "voc_fail_rate": 0.08,
+          "coco_n": 25,
+          "voc_n": 25
+        },
+        "car": {
+          "coco_fail_rate": 0.731,
+          "voc_fail_rate": 0.145,
+          "coco_n": 93,
+          "voc_n": 117
+        },
+        "person": {
+          "coco_fail_rate": 0.683,
+          "voc_fail_rate": 0.192,
+          "coco_n": 369,
+          "voc_n": 307
+        },
+        "horse": {
+          "coco_fail_rate": 0.769,
+          "voc_fail_rate": 0.049,
+          "coco_n": 13,
+          "voc_n": 41
+        }
+      }
+    },
+    "qwen_chat": {
+      "coco_fail_rate": 0.641,
+      "voc_fail_rate": 0.541,
+      "coco_beater_dist": {
+        "vcd": 328,
+        "sid": 318,
+        "icd": 298,
+        "regular": 170
+      },
+      "voc_beater_dist": {
+        "icd": 270,
+        "vcd": 265,
+        "sid": 258,
+        "regular": 160
+      },
+      "obj_fail_rate_both_ds": {
+        "train": {
+          "coco_fail_rate": 0.952,
+          "voc_fail_rate": 0.625,
+          "coco_n": 21,
+          "voc_n": 32
+        },
+        "couch": {
+          "coco_fail_rate": 0.947,
+          "voc_fail_rate": 0.629,
+          "coco_n": 19,
+          "voc_n": 35
+        },
+        "tv": {
+          "coco_fail_rate": 0.815,
+          "voc_fail_rate": 0.68,
+          "coco_n": 27,
+          "voc_n": 25
+        },
+        "dining table": {
+          "coco_fail_rate": 0.696,
+          "voc_fail_rate": 0.783,
+          "coco_n": 69,
+          "voc_n": 23
+        },
+        "chair": {
+          "coco_fail_rate": 0.762,
+          "voc_fail_rate": 0.683,
+          "coco_n": 80,
+          "voc_n": 63
+        },
+        "motorcycle": {
+          "coco_fail_rate": 0.833,
+          "voc_fail_rate": 0.586,
+          "coco_n": 24,
+          "voc_n": 29
+        },
+        "sheep": {
+          "coco_fail_rate": 0.857,
+          "voc_fail_rate": 0.545,
+          "coco_n": 7,
+          "voc_n": 11
+        },
+        "cat": {
+          "coco_fail_rate": 0.708,
+          "voc_fail_rate": 0.68,
+          "coco_n": 24,
+          "voc_n": 50
+        },
+        "bus": {
+          "coco_fail_rate": 0.68,
+          "voc_fail_rate": 0.68,
+          "coco_n": 25,
+          "voc_n": 25
+        },
+        "boat": {
+          "coco_fail_rate": 0.824,
+          "voc_fail_rate": 0.52,
+          "coco_n": 17,
+          "voc_n": 25
+        },
+        "potted plant": {
+          "coco_fail_rate": 0.667,
+          "voc_fail_rate": 0.625,
+          "coco_n": 24,
+          "voc_n": 32
+        },
+        "bottle": {
+          "coco_fail_rate": 0.692,
+          "voc_fail_rate": 0.556,
+          "coco_n": 39,
+          "voc_n": 27
+        },
+        "dog": {
+          "coco_fail_rate": 0.63,
+          "voc_fail_rate": 0.579,
+          "coco_n": 27,
+          "voc_n": 57
+        },
+        "car": {
+          "coco_fail_rate": 0.591,
+          "voc_fail_rate": 0.573,
+          "coco_n": 93,
+          "voc_n": 117
+        },
+        "person": {
+          "coco_fail_rate": 0.623,
+          "voc_fail_rate": 0.511,
+          "coco_n": 369,
+          "voc_n": 307
+        }
+      }
+    }
+  }
+}

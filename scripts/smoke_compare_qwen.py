@@ -77,7 +77,6 @@ def main() -> int:
             "--use-cd", "--cd-alpha", "0.5", "--cd-beta", "0.1",
             "--mlp-checkpoint", ckpt("checkpoints/lgvcd/qwen/best.pt"),
             "--mlp-stats",      ckpt("checkpoints/lgvcd/qwen/feature_stats.json"),
-            "--mlp-alpha-clip", "0.6",
         ],
         "tavcd":  [
             "--use-cd", "--cd-method", "tavcd", "--cd-alpha", "0.5", "--cd-beta", "0.1",

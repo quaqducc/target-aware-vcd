@@ -10,11 +10,17 @@ Usage:
     model.generate(..., images_cd=noisy, cd_alpha=0.5, cd_beta=0.1, vcd_hooks=[...])
 """
 
-from vcd_core.generation_patch import patch_validate_model_kwargs
-from vcd_core.hooks import VcdStepContext, VcdStepHook
-from vcd_core.noise import add_diffusion_noise
-from vcd_core.decode_utils import is_degenerate_caption, sanitize_caption, strip_instruction_echo
-from vcd_core.sample import evolve_vcd_sampling, set_min_new_tokens
+# Heavy model-serving imports require compatible transformers/tokenizers.
+# Guard them so data-pipeline scripts (which only need sampling_utils) can
+# import vcd_core without pulling in the full transformers stack.
+try:
+    from vcd_core.generation_patch import patch_validate_model_kwargs
+    from vcd_core.hooks import VcdStepContext, VcdStepHook
+    from vcd_core.noise import add_diffusion_noise
+    from vcd_core.decode_utils import is_degenerate_caption, sanitize_caption, strip_instruction_echo
+    from vcd_core.sample import evolve_vcd_sampling, set_min_new_tokens
+except (ImportError, Exception):
+    pass
 from vcd_core.sampling_utils import get_min_new_tokens
 
 __all__ = [

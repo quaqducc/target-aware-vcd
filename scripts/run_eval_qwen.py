@@ -46,7 +46,6 @@ def make_methods(repo: Path, heads_json: str,
             "--use-cd", "--cd-alpha", "0.5", "--cd-beta", "0.1",
             "--mlp-checkpoint", str(repo / "checkpoints/lgvcd/qwen/best.pt"),
             "--mlp-stats",      str(repo / "checkpoints/lgvcd/qwen/feature_stats.json"),
-            "--mlp-alpha-clip", "0.6",
         ],
         "tavcd": [
             "--use-cd", "--cd-method", "tavcd", "--cd-alpha", "0.5", "--cd-beta", "0.1",

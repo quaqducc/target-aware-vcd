@@ -75,7 +75,7 @@
 | Inference Qwen2.5-VL | `scripts/infer_qwen25.py` | — |
 | Inference LLaVA | `scripts/infer_llava.py` | — |
 | So sánh nhanh các method (Qwen) | `scripts/smoke_compare_qwen.py` | dict `methods` |
-| POPE inference (Qwen-VL-Chat) | `scripts/infer_qwen.py` | flag `--pope-dir` (re-use infer pipeline) |
+| POPE inference | — | chưa có script inference POPE trong repo (xem HANDOVER.md §6.2) |
 | Tính POPE metrics từ JSONL | `scripts/eval_pope.py` | `--pred-dir` / `--pred-file` / `--prefix` |
 | So sánh CHAIR giữa các run | `scripts/compare_chair_metrics.py` | `--pairs label=path.json ...` |
 

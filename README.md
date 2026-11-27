@@ -1,13 +1,17 @@
 # VCD Thesis — Final Repo
 
+> **Bàn giao / Handover:** đọc [HANDOVER.md](HANDOVER.md) trước: tình trạng dự án, cách lấy dữ liệu
+> (`scripts/restore_backup.py`), lệnh đã kiểm chứng, các vấn đề đã biết. Một số mô tả bên dưới
+> (ví dụ "13 đặc trưng") thuộc phiên bản cũ; code hiện tại dùng 10 đặc trưng.
+
 Các phương pháp contrastive decoding thích nghi để giảm ảo giác trong mô hình ngôn ngữ thị giác.
 
 ## Phương pháp
 
 | Phương pháp | Mô tả | Nguồn |
 |-------------|-------|-------|
-| **LGVCD** | MLP gate+magnitude dự đoán alpha theo từng bước từ 13 đặc trưng | Luận văn — phương pháp chính |
-| **TAVCD** | MLP sign+scale (107 chiều) dựa trên labeling từ COCO-object onset | Luận văn — mở rộng thích nghi |
+| **LGVCD** | MLP gate+magnitude dự đoán alpha theo từng bước từ 10 đặc trưng (bản luận văn: 13) | Phương pháp chính (bài ICLR gọi là TAVCD) |
+| **TAVCD** (trong code) | MLP sign+scale (107 chiều) dựa trên labeling từ COCO-object onset | Phương pháp cũ, khác với TAVCD của bài ICLR |
 | VCD | Contrastive decoding alpha cố định (baseline) | Leng et al. 2023 |
 | ICD | Instruction-contrastive decoding | Leng et al. 2024 |
 | MaskCD | Che image-head làm nhánh negative | — |
@@ -16,9 +20,11 @@ Các phương pháp contrastive decoding thích nghi để giảm ảo giác tro
 
 ```
 checkpoints/
-  lgvcd/{qwen,llava,internvl2,qwen2vl2b}/
-    best.pt             # Checkpoint LGVCD đã train
+  lgvcd/{blip2_opt,llava,moondream2,qwen2vl2b,qwen_chat}/
+    best.pt             # Checkpoint LGVCD đã train (10 đặc trưng, lưới alpha 40 lớp)
     feature_stats.json  # Z-score stats khớp với checkpoint
+
+  lgvcd_old/{internvl2,qwen}/   # Bản 13 đặc trưng của luận văn, không dùng được với controller hiện tại
 
   tavcd/{qwen,llava,internvl2,qwen2vl2b}/
     best.pt             # Checkpoint TAVCD đã train
@@ -77,27 +83,25 @@ python scripts/infer_qwen.py \
   --model-path models_ckpt/Qwen-VL-Chat \
   --image-folder eval_sets/images/val2014 \
   --question-file eval_sets/n500/questions_500.jsonl \
-  --use-cd --cd-beta 0.1 \
-  --mlp-checkpoint checkpoints/lgvcd/qwen/best.pt \
-  --mlp-stats checkpoints/lgvcd/qwen/feature_stats.json \
-  --mlp-alpha-clip 0.6 \
+  --use-cd --cd-alpha 0.5 --cd-beta 0.1 --noise-step 500 --greedy --seed 42 \
+  --mlp-checkpoint checkpoints/lgvcd/qwen_chat/best.pt \
+  --mlp-stats checkpoints/lgvcd/qwen_chat/feature_stats.json \
   --answers-file outputs/qwen_lgvcd.jsonl
 
 python scripts/eval_chair.py \
-  --answers-file outputs/qwen_lgvcd.jsonl \
-  --coco-path eval_instances \
-  --save-path outputs/chair/qwen_lgvcd_chair.json
+  --cap_file outputs/qwen_lgvcd.jsonl \
+  --image_id_key question_id --caption_key text \
+  --cache chair_strict.pkl --coco_path eval_instances \
+  --save_path outputs/chair/qwen_lgvcd_chair.json
 ```
 
-### So sánh nhanh tất cả phương pháp (1 ảnh)
+### So sánh nhanh tất cả phương pháp (Qwen-VL-Chat)
 
 ```bash
 python scripts/smoke_compare_qwen.py \
+  --coco-images eval_sets/images/val2014 \
   --model-path models_ckpt/Qwen-VL-Chat \
-  --image /path/to/image.jpg \
-  --question "Describe this image." \
-  --mlp-checkpoint checkpoints/lgvcd/qwen/best.pt \
-  --mlp-stats checkpoints/lgvcd/qwen/feature_stats.json
+  --only-methods regular,vcd
 ```
 
 ### Đánh giá POPE
@@ -133,8 +137,9 @@ pip install -r requirements-llava.txt
 
 ## Tài liệu
 
+- [Handover](HANDOVER.md) — tài liệu bàn giao đầy đủ (đọc đầu tiên)
+- [Data manifest](docs/handover/DATA_MANIFEST.md) — các file dữ liệu ngoài git, checksum, cách khôi phục
 - [Codebase Map](CODEBASE_MAP.md) — mục lục tra cứu nhanh theo chủ đề
-- [Defense Mods](DEFENSE_MODS.md) — hướng dẫn thay đổi tham số / thêm print
 - [Kiến trúc](docs/architecture.md) — không gian đặc trưng, thiết kế mô hình
 - [Pipeline huấn luyện](docs/training_pipeline.md) — lệnh chạy từng bước
 - [Ghi chú thực nghiệm](docs/experimental_notes.md) — phát hiện chính, bug đã sửa

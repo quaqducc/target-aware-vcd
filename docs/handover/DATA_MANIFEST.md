@@ -1,54 +1,51 @@
-# Data manifest - everything that is NOT in git
+# Danh mục dữ liệu - mọi thứ KHÔNG nằm trong git
 
-The git repo holds code, trained checkpoints, eval question sets and the final result
-JSON/JSONL files. Everything heavy (COCO annotations and images, per-step logit logs,
-label/feature datasets, the thesis/paper sources, the old workspace history) lives in a
-Google Drive backup made on **2026-10-02** from the author's machine
-(`D:\HUST\Thesis\VCD`). This file lists every backup file, what is inside it, where it
-goes, and which part of the project needs it.
+Repo git chứa code, các checkpoint đã train, các tập câu hỏi đánh giá và các file kết quả
+JSON/JSONL cuối cùng. Mọi thứ nặng (annotation và ảnh COCO, log logit theo từng bước, dataset
+nhãn/đặc trưng, nguồn luận văn/bài báo, lịch sử workspace cũ) nằm trong một bản backup trên Google
+Drive tạo ngày **2026-10-02** từ máy của tác giả (`D:\HUST\Thesis\VCD`). File này liệt kê từng file
+backup: bên trong có gì, khôi phục vào đâu, và phần nào của dự án cần đến nó.
 
-> Restore with `python scripts/restore_backup.py --backup-dir <download dir>` (see
-> [HANDOVER.md](../../HANDOVER.md#3-get-the-data)). Paths inside the zips are relative to
-> the old workspace root, so `Final Repo/...` means *this repo's root*.
+> Khôi phục bằng `python scripts/restore_backup.py --backup-dir <thư mục tải về>` (xem
+> [HANDOVER.md](../../HANDOVER.md#3-lấy-code-và-dữ-liệu)). Đường dẫn bên trong các file zip tính từ
+> thư mục gốc của workspace cũ, nên `Final Repo/...` nghĩa là *thư mục gốc của repo này*.
 
-## 1. Files in the Drive folder `VCD`
+## 1. Các file trong thư mục Drive `VCD`
 
-When you download the whole folder, Google Drive re-packs it into
-`VCD-<timestamp>-1-001.zip ... -014.zip`, and files that are too large are downloaded
-on their own with a `-00N` suffix (for example `qwen-003.zip`). The restore script
-understands both the original names and these wrappers.
+Khi tải cả thư mục, Google Drive đóng gói lại thành `VCD-<timestamp>-1-001.zip ... -014.zip`, còn các
+file quá lớn được tải riêng kèm hậu tố `-00N` (ví dụ `qwen-003.zip`). Script khôi phục hiểu cả tên gốc
+lẫn các file đóng gói này.
 
-| # | Original file | Size | What it is | Restore to | Needed for |
+| # | File gốc | Dung lượng | Là gì | Khôi phục vào | Cần cho |
 |---|---|---:|---|---|---|
-| 1 | `vcd_code.zip` | 1.2 MB | Snapshot of the code repo (`Final Repo/`) plus workspace `README.md`, `CLAUDE.md`, `.claude/agents/`. Identical to git `main` except CRLF line endings | not restored (use git) | reference only |
-| 2 | `vcd_results.zip` | 18.5 MB | `reports/`, `results/` (same as git) **plus** `chair_strict.pkl`, `chair_voc_voc2007_test.pkl`, `outputs/fail_analysis/` | repo root: only `chair_strict.pkl` and `outputs/` (category `results_extra`) | **COCO CHAIR scoring** (`chair_strict.pkl`), old failure analysis |
-| 3 | `vcd_eval_sets.zip` | 262 MB (0.68 GB raw) | `eval_instances/` (COCO 2014 captions + instances JSON, 4 files) and `eval_sets/images/val2014/` (500 COCO val2014 images), plus the question files already in git | repo root: only `eval_instances/` and `eval_sets/images/` (category `eval_sets`) | **every CHAIR evaluation** |
-| 4 | `vcd_data_small.zip` | 45 MB | `data/{blip2_opt,llava,llava_test,moondream2}/` label datasets (`onsets.parquet`, `labels.parquet`, `dataset.parquet`, `feature_stats.json`, build/train logs), `data/chair_cache.pkl`; also `data_extracted/data/qwen_chat/{answers,train_questions}.jsonl` (older copies) | repo root (category `data_small`; `data_extracted/` is skipped) | retraining LGVCD for BLIP-2, LLaVA, Moondream2 |
-| 5 | `vcd_data_qwen2vl2b.zip` | 1.05 GB | `data/qwen2vl2b/` - `answers.jsonl`, onsets/labels/dataset parquet, `feature_stats.json`, `chair_cache.pkl`, `c3_violation.json`, and the raw logit log zipped as `qwen2vl2b_logits_part_001.zip` (1.0 GB) | repo root (category `data_qwen2vl2b`; the nested logit zip is also unpacked, ~4.6 GB) | retraining LGVCD for Qwen2-VL-2B |
-| 6 | `vcd_data_qwen_chat.zip` | 2.15 GB (16 GB raw) | `data/qwen_chat/` - `answers.jsonl`, onsets/labels/dataset parquet, `feature_stats.json`, `c3_violation.json`, raw logit logs `qwen_chat_logits_part_001.jsonl` (11.9 GB) + `part_002.jsonl` (4.2 GB) | repo root (opt-in category `data_qwen_chat`) | retraining LGVCD for Qwen-VL-Chat |
-| 7 | `data.zip` | 1.47 GB (11.9 GB raw) | **Older** `data/qwen_chat/` (`answers.jsonl` 2.4 MB, `train_questions.jsonl`, `qwen_chat_logits_part_001.jsonl`). Superseded by #6 | not restored by default | history only |
-| 8 | `qwen.zip` (downloads as `qwen-003.zip`) | 9.2 GB (33 GB raw) | `qwen_vcd_logits.jsonl` - Qwen-VL-Chat per-step VCD logit log over the large question list | copied **zipped** to `data/raw_logits/qwen.zip` (opt-in `raw_logits`) | rebuilding Qwen-VL-Chat labels: `scripts/convert_qwen_for_lgvcd.py --zip data/raw_logits/qwen.zip` |
-| 9 | `result_vcd_final.zip` (downloads as `result_vcd_final-004.zip`) | 8.6 GB (32.5 GB raw) | `result_vcd_final/` - 20 LLaVA chunks `llava_vcd_logits_chunk_{0..19}_questions.jsonl` (~0.7 GB each) and 11 Qwen chunks `qwen_vcd_logits_chunk_{0..10}_questions.jsonl` (~1.65 GB each) | `data/raw_logits/chunks/` (opt-in `raw_chunks`) | older chunked logging run; no current script reads it |
-| 10 | `vcd_logit_logs_v2_llava.zip` (downloads as `vcd_logit_logs_v2_llava-006.zip`) | 3.6 GB (14.2 GB raw) | `Logit Logs Ver 2/llava_vcd_logits.jsonl` - LLaVA per-step VCD logit log, "version 2" logger | `data/raw_logits/llava_vcd_logits.jsonl` (opt-in `raw_logits`) | rebuilding LLaVA labels: `scripts/run_llava_pipeline.py --logit-file ...` |
-| 11 | `vcd_paper.zip` | 63 MB | Thesis (English + Vietnamese LaTeX, **compiled thesis PDF and defense slides**), ICLR 2027 paper draft (EN + VI, figures and figure scripts), reference papers, research notes (`notes/`) | `../vcd-paper/` (category `paper`) | writing / citing / defending |
-| 12 | `vcd_root_repo_full_history.bundle` (downloads as `...-007.bundle`) | 5.8 GB | Full git history (237 commits, 2026-04-28 to 2026-06-10) of the old workspace repo: `vcd-clean/`, `own-method/`, `Final Repo/` (early), Overleaf sources, big result zips | outside the repo (see section 4) | archaeology only |
-| 13 | `MANIFEST.txt`, `backup.log` | <1 KB | What the backup script packed and excluded | - | - |
+| 1 | `vcd_code.zip` | 1.2 MB | Bản chụp repo code (`Final Repo/`) kèm `README.md`, `CLAUDE.md`, `.claude/agents/` của workspace. Giống hệt git `main`, chỉ khác ký tự xuống dòng CRLF | không khôi phục (dùng git) | chỉ để tham khảo |
+| 2 | `vcd_results.zip` | 18.5 MB | `reports/`, `results/` (giống git) **cộng thêm** `chair_strict.pkl`, `chair_voc_voc2007_test.pkl`, `outputs/fail_analysis/` | gốc repo: chỉ `chair_strict.pkl` và `outputs/` (nhóm `results_extra`) | **chấm CHAIR trên COCO** (`chair_strict.pkl`), phân tích ca thất bại cũ |
+| 3 | `vcd_eval_sets.zip` | 262 MB (0.68 GB giải nén) | `eval_instances/` (4 file JSON captions + instances của COCO 2014) và `eval_sets/images/val2014/` (500 ảnh COCO val2014), cộng các file câu hỏi đã có trong git | gốc repo: chỉ `eval_instances/` và `eval_sets/images/` (nhóm `eval_sets`) | **mọi lần đánh giá CHAIR** |
+| 4 | `vcd_data_small.zip` | 45 MB | dataset nhãn `data/{blip2_opt,llava,llava_test,moondream2}/` (`onsets.parquet`, `labels.parquet`, `dataset.parquet`, `feature_stats.json`, log build/train), `data/chair_cache.pkl`; thêm `data_extracted/data/qwen_chat/{answers,train_questions}.jsonl` (bản cũ) | gốc repo (nhóm `data_small`; bỏ qua `data_extracted/`) | train lại LGVCD cho BLIP-2, LLaVA, Moondream2 |
+| 5 | `vcd_data_qwen2vl2b.zip` | 1.05 GB | `data/qwen2vl2b/` - `answers.jsonl`, parquet onsets/labels/dataset, `feature_stats.json`, `chair_cache.pkl`, `c3_violation.json`, và log logit gốc nén thành `qwen2vl2b_logits_part_001.zip` (1.0 GB) | gốc repo (nhóm `data_qwen2vl2b`; zip lồng bên trong cũng được giải nén, ~4.6 GB) | train lại LGVCD cho Qwen2-VL-2B |
+| 6 | `vcd_data_qwen_chat.zip` | 2.15 GB (16 GB giải nén) | `data/qwen_chat/` - `answers.jsonl`, parquet onsets/labels/dataset, `feature_stats.json`, `c3_violation.json`, log logit gốc `qwen_chat_logits_part_001.jsonl` (11.9 GB) + `part_002.jsonl` (4.2 GB) | gốc repo (nhóm tùy chọn `data_qwen_chat`) | train lại LGVCD cho Qwen-VL-Chat |
+| 7 | `data.zip` | 1.47 GB (11.9 GB giải nén) | `data/qwen_chat/` **bản cũ hơn** (`answers.jsonl` 2.4 MB, `train_questions.jsonl`, `qwen_chat_logits_part_001.jsonl`). Đã bị #6 thay thế | không khôi phục mặc định | chỉ để tra lịch sử |
+| 8 | `qwen.zip` (tải về thành `qwen-003.zip`) | 9.2 GB (33 GB giải nén) | `qwen_vcd_logits.jsonl` - log logit VCD theo từng bước của Qwen-VL-Chat trên danh sách câu hỏi lớn | chép **nguyên dạng zip** vào `data/raw_logits/qwen.zip` (nhóm tùy chọn `raw_logits`) | dựng lại nhãn Qwen-VL-Chat: `scripts/convert_qwen_for_lgvcd.py --zip data/raw_logits/qwen.zip` |
+| 9 | `result_vcd_final.zip` (tải về thành `result_vcd_final-004.zip`) | 8.6 GB (32.5 GB giải nén) | `result_vcd_final/` - 20 chunk LLaVA `llava_vcd_logits_chunk_{0..19}_questions.jsonl` (~0.7 GB mỗi file) và 11 chunk Qwen `qwen_vcd_logits_chunk_{0..10}_questions.jsonl` (~1.65 GB mỗi file) | `data/raw_logits/chunks/` (nhóm tùy chọn `raw_chunks`) | một lần ghi log dạng chunk cũ hơn; không script hiện tại nào đọc |
+| 10 | `vcd_logit_logs_v2_llava.zip` (tải về thành `vcd_logit_logs_v2_llava-006.zip`) | 3.6 GB (14.2 GB giải nén) | `Logit Logs Ver 2/llava_vcd_logits.jsonl` - log logit VCD theo từng bước của LLaVA, bộ ghi log "phiên bản 2" | `data/raw_logits/llava_vcd_logits.jsonl` (nhóm tùy chọn `raw_logits`) | dựng lại nhãn LLaVA: `scripts/run_llava_pipeline.py --logit-file ...` |
+| 11 | `vcd_paper.zip` | 63 MB | Luận văn (LaTeX tiếng Anh + tiếng Việt, **PDF luận văn đã biên dịch và slide bảo vệ**), bản nháp bài ICLR 2027 (EN + VI, hình và script vẽ hình), bài báo tham khảo, ghi chú nghiên cứu (`notes/`) | `../vcd-paper/` (nhóm `paper`) | viết bài / trích dẫn / bảo vệ |
+| 12 | `vcd_root_repo_full_history.bundle` (tải về thành `...-007.bundle`) | 5.8 GB | Toàn bộ lịch sử git (237 commit, 2026-04-28 đến 2026-06-10) của repo workspace cũ: `vcd-clean/`, `own-method/`, `Final Repo/` (giai đoạn đầu), nguồn Overleaf, các zip kết quả lớn | ngoài repo (xem mục 4) | chỉ để tra cứu lịch sử |
+| 13 | `MANIFEST.txt`, `backup.log` | <1 KB | Script backup đã đóng gói và loại trừ những gì | - | - |
 
-Deliberately **not** in the backup (from `MANIFEST.txt`): `.git` folders, `.mcp.json`
-(contained a Kaggle token), caches, LaTeX build files, and two duplicates
-(`data/qwen2vl2b/qwen2vl2b_logits_part_001.jsonl` - it is the unzipped twin of the
-`.zip` in #5 - and `data/qwen_chat/qwen_chat_logits_combined.jsonl`).
+Cố ý **không** có trong backup (theo `MANIFEST.txt`): các thư mục `.git`, `.mcp.json` (chứa Kaggle
+token), cache, file build LaTeX, và hai file trùng (`data/qwen2vl2b/qwen2vl2b_logits_part_001.jsonl`
+- bản đã giải nén của file `.zip` ở #5 - và `data/qwen_chat/qwen_chat_logits_combined.jsonl`).
 
-Not backed up anywhere: model weights (download from Hugging Face, see HANDOVER) and
-the full COCO / VOC image sets (only the 500-image eval subset is in #3).
+Không được backup ở đâu cả: trọng số model (tải từ Hugging Face, xem HANDOVER) và bộ ảnh COCO / VOC
+đầy đủ (chỉ có tập 500 ảnh đánh giá ở #3).
 
-## 2. Checksums
+## 2. Checksum
 
-Verify a download with `sha256sum <file>` (Linux/macOS) or
-`Get-FileHash -Algorithm SHA256 <file>` (Windows). The restore script verifies the
-inner archives automatically with `--verify`.
+Kiểm tra file tải về bằng `sha256sum <file>` (Linux/macOS) hoặc
+`Get-FileHash -Algorithm SHA256 <file>` (Windows). Script khôi phục tự kiểm tra các archive bên trong
+khi chạy với `--verify`.
 
-Original files (stable, independent of how Drive packs the download):
+File gốc (ổn định, không phụ thuộc cách Drive đóng gói khi tải):
 
 ```
 6bf72763e9b940ab7057788a8fb2e7e3f0f354d9c2dee653e6ed75085dd398c1  data.zip
@@ -66,34 +63,33 @@ c2b72655813ff594fabf39bf36bd063a8971380795f97c607ea2c4ec5d12bd78  vcd_data_small
 436c5101b1716eb319936e82d680cd0b18c8b59f0b6d4eb586d3f2ec95db1532  vcd_root_repo_full_history.bundle
 ```
 
-## 3. Format of the per-step logit logs (#5, #6, #7, #8, #9, #10)
+## 3. Định dạng log logit theo từng bước (#5, #6, #7, #8, #9, #10)
 
-One JSON object per line. Full field spec: [docs/logit_jsonl_spec.md](../logit_jsonl_spec.md);
-a 1-sample example is in `eval_sets/sample_logit_steps.jsonl`.
+Mỗi dòng một object JSON. Đặc tả đầy đủ các trường: [docs/logit_jsonl_spec.md](../logit_jsonl_spec.md);
+ví dụ 1 mẫu nằm trong `eval_sets/sample_logit_steps.jsonl`.
 
-Every **step record** has: `step`, `chosen_token_id`, `chosen_token_str`,
-`chosen_token_logits` / `chosen_token_probs` / `entropy` for the 5 pipeline stages
-(`pos`, `neg`, `contrastive_pre_apc`, `cd_after_apc_pre_warp` (or `vcd_pre_warp`),
-`vcd`), `cd_alpha` (0.5), `cd_beta` (0.1), `neg_topk_mode` (`align_pos`),
-`*_top5_logits`, and top-**50** distributions `pos_topk`, `neg_topk`,
-`contrastive_pre_apc_topk`, `cd_after_apc_pre_warp_topk`, `vcd_topk`
-(each `{token_ids, logits, probs, token_strs}`; `neg_topk` is aligned to the `pos`
-token order), `gt_step_probs`.
+Mỗi **bản ghi bước** có: `step`, `chosen_token_id`, `chosen_token_str`, `chosen_token_logits` /
+`chosen_token_probs` / `entropy` cho 5 giai đoạn của pipeline (`pos`, `neg`, `contrastive_pre_apc`,
+`cd_after_apc_pre_warp` (hoặc `vcd_pre_warp`), `vcd`), `cd_alpha` (0.5), `cd_beta` (0.1),
+`neg_topk_mode` (`align_pos`), `*_top5_logits`, và phân phối top-**50** `pos_topk`, `neg_topk`,
+`contrastive_pre_apc_topk`, `cd_after_apc_pre_warp_topk`, `vcd_topk` (mỗi cái là
+`{token_ids, logits, probs, token_strs}`; `neg_topk` được căn theo thứ tự token của `pos`),
+`gt_step_probs`.
 
-How samples are separated differs between files:
+Cách tách các mẫu khác nhau giữa các file:
 
-| File | Sample boundary |
+| File | Ranh giới mẫu |
 |---|---|
-| `qwen_vcd_logits.jsonl` (#8), `llava_vcd_logits.jsonl` (#10) | a header line `{"question_id": N}` before each sample |
-| `qwen_chat_logits_part_*.jsonl` (#6, #7) | a header line `{"sample_start": true, "question_id": N}` |
-| `*_chunk_K_questions.jsonl` (#9) | **no header**: a new sample starts at every `step == 0`, in the order of that chunk's question list |
+| `qwen_vcd_logits.jsonl` (#8), `llava_vcd_logits.jsonl` (#10) | một dòng header `{"question_id": N}` trước mỗi mẫu |
+| `qwen_chat_logits_part_*.jsonl` (#6, #7) | một dòng header `{"sample_start": true, "question_id": N}` |
+| `*_chunk_K_questions.jsonl` (#9) | **không có header**: mẫu mới bắt đầu ở mỗi `step == 0`, theo thứ tự danh sách câu hỏi của chunk đó |
 
-`question_id` is the index into the question list used for logging, **not** the COCO
-image id. For `qwen_chat` the correct image is in `data/qwen_chat/answers.jsonl`
-(`image` field) - see the known issue in HANDOVER section 8.
+`question_id` là chỉ số trong danh sách câu hỏi dùng khi ghi log, **không phải** id ảnh COCO. Với
+`qwen_chat`, ảnh đúng nằm trong `data/qwen_chat/answers.jsonl` (trường `image`) - xem vấn đề đã biết ở
+mục 8 của HANDOVER.
 
-These files are tens of GB. Stream them line by line (never `json.load` the whole
-file) and read straight from the zip if disk is tight:
+Các file này nặng hàng chục GB. Đọc từng dòng (đừng bao giờ `json.load` cả file), và đọc thẳng từ zip
+nếu thiếu ổ đĩa:
 
 ```python
 import io, json, zipfile
@@ -102,31 +98,31 @@ with zipfile.ZipFile("qwen.zip") as z, z.open("qwen_vcd_logits.jsonl") as f:
         rec = json.loads(line)
 ```
 
-## 4. The history bundle (#12)
+## 4. Bundle lịch sử (#12)
 
-A git bundle of the old top-level workspace repo `VCD/.git` (the one Overleaf Connect
-auto-committed to every hour). It is **not** the code repo: the code repo is this
-GitHub repository. Restore it only if you need an old experiment:
+Một git bundle của repo workspace cấp cao nhất cũ `VCD/.git` (repo mà Overleaf Connect tự commit mỗi
+giờ). Đây **không** phải repo code: repo code là repo GitHub này. Chỉ khôi phục nếu cần xem một thí
+nghiệm cũ:
 
 ```bash
 git clone vcd_root_repo_full_history.bundle vcd-history   # ~5.4 GB pack + ~3.5 GB checkout
-# or, to browse without a checkout:
+# hoặc xem mà không checkout:
 git clone --bare vcd_root_repo_full_history.bundle vcd-history.git
 git -C vcd-history.git ls-tree -r -l --name-only main | less
 ```
 
-Contents of `main` (tip `8324a12`, 2026-06-10):
+Nội dung của `main` (đỉnh `8324a12`, 2026-06-10):
 
-| Path | Size | What |
+| Đường dẫn | Dung lượng | Là gì |
 |---|---:|---|
-| `qwen-logit/own-method_val4500_seed43_full_20260522_133028.zip` | 1.6 GB | early Qwen own-method run (val 4500, seed 43) |
-| `vcd-clean/` | 918 MB | first VCD re-implementation on Qwen-VL-Chat: `vcd/` (sampling patch, logit logger, `dynamic_alpha/` methods A-E), `eval/`, `analysis/`, `mlp_alpha/` (first AlphaMLP design), `overleaf/` (NeurIPS-style paper draft), `_archive/` |
-| `llava-logit-int4/` | 907 MB | LLaVA INT4 server results (`server2_full_results.zip`, `server1_merge_inputs_plus_manifest.zip`) |
-| `Chair_eval_set/`, `Chair_eval_set.zip`, `Chair_eval_results.zip` | 234 MB | early 500-image CHAIR eval set and results |
-| `own-method/` | 7.5 MB | second-generation implementation (became `Final Repo`) |
-| `Final Repo/` | 4.6 MB | early state of this repo |
-| `Overleaf Thesis Report/` | 0.8 MB | thesis LaTeX as of June (the final version is in #11) |
-| `2311.16922v1.pdf` | 3.3 MB | original VCD paper (Leng et al., 2023) |
+| `qwen-logit/own-method_val4500_seed43_full_20260522_133028.zip` | 1.6 GB | một lần chạy own-method sớm trên Qwen (val 4500, seed 43) |
+| `vcd-clean/` | 918 MB | bản viết lại VCD đầu tiên trên Qwen-VL-Chat: `vcd/` (bản vá sampling, bộ ghi log logit, các phương pháp `dynamic_alpha/` A-E), `eval/`, `analysis/`, `mlp_alpha/` (thiết kế AlphaMLP đầu tiên), `overleaf/` (bản nháp bài kiểu NeurIPS), `_archive/` |
+| `llava-logit-int4/` | 907 MB | kết quả LLaVA INT4 trên server (`server2_full_results.zip`, `server1_merge_inputs_plus_manifest.zip`) |
+| `Chair_eval_set/`, `Chair_eval_set.zip`, `Chair_eval_results.zip` | 234 MB | tập đánh giá CHAIR 500 ảnh và kết quả giai đoạn đầu |
+| `own-method/` | 7.5 MB | bản cài đặt thế hệ thứ hai (về sau thành `Final Repo`) |
+| `Final Repo/` | 4.6 MB | trạng thái ban đầu của repo này |
+| `Overleaf Thesis Report/` | 0.8 MB | LaTeX luận văn tính đến tháng 6 (bản cuối nằm trong #11) |
+| `2311.16922v1.pdf` | 3.3 MB | bài báo VCD gốc (Leng et al., 2023) |
 
-The local branch `main` was 202 commits ahead of the old GitHub remote and that remote
-no longer exists, so this bundle is the only copy of that history.
+Nhánh `main` cục bộ khi đó đi trước remote GitHub cũ 202 commit và remote đó không còn tồn tại, nên
+bundle này là bản sao duy nhất của phần lịch sử đó.

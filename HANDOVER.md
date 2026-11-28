@@ -1,123 +1,118 @@
-# Handover: Adaptive Visual Contrastive Decoding (LGVCD / TAVCD)
+# Bàn giao dự án: Adaptive Visual Contrastive Decoding (LGVCD / TAVCD)
 
-Written 2026-11-28 for whoever takes over this project. The original author has stopped
-working on it and **will not be available to answer questions**, so this document tries
-to contain everything: what the project is, where every file lives, how to get a working
-setup, which commands actually work, which numbers are trustworthy, and what is broken.
+Viết ngày 2026-11-28 cho người tiếp nhận dự án. Tác giả đã dừng dự án và **sẽ không có mặt
+để trả lời câu hỏi**, nên tài liệu này cố gắng chứa đủ mọi thứ: dự án là gì, từng file nằm ở đâu,
+cách dựng môi trường chạy được, lệnh nào thực sự chạy đúng, số liệu nào đáng tin, và cái gì đang hỏng.
 
-Read sections 0-3 first (30 minutes). Everything else is reference.
+Đọc mục 0-3 trước (khoảng 30 phút). Các mục còn lại dùng để tra cứu.
 
 | | |
 |---|---|
-| Code | this repo, `git@github.com:quaqducc/target-aware-vcd.git` (branch `main`) |
-| Data, paper, thesis | Google Drive folder `VCD` (ask the owner, Dam Quang Duc, for access), inventory in [docs/handover/DATA_MANIFEST.md](docs/handover/DATA_MANIFEST.md) |
-| Restore data into the repo | `python scripts/restore_backup.py --backup-dir <download dir> --verify` |
-| Verified on 2026-11-28 | restore with checksums, CHAIR recomputation of committed results (COCO + VOC), unit tests (section 5) |
+| Code | repo này, `git@github.com:quaqducc/target-aware-vcd.git` (nhánh `main`) |
+| Dữ liệu, bài báo, luận văn | thư mục Google Drive `VCD` (xin quyền truy cập từ chủ sở hữu, Đàm Quang Đức), danh mục chi tiết trong [docs/handover/DATA_MANIFEST.md](docs/handover/DATA_MANIFEST.md) |
+| Khôi phục dữ liệu vào repo | `python scripts/restore_backup.py --backup-dir <thư mục tải về> --verify` |
+| Đã kiểm chứng ngày 2026-11-28 | khôi phục kèm checksum, tính lại CHAIR cho kết quả đã commit (COCO + VOC), unit test (mục 5) |
 
 ---
 
-## Contents
+## Mục lục
 
-0. [Summary in 10 lines](#0-summary-in-10-lines)
-1. [The research in one page](#1-the-research-in-one-page)
-2. [Naming trap: LGVCD vs TAVCD](#2-naming-trap-lgvcd-vs-tavcd)
-3. [Get the code and the data](#3-get-the-data)
-4. [Environment](#4-environment)
-5. [Verify your setup (CPU only, ~15 min)](#5-verify-your-setup-cpu-only-15-min)
-6. [How to run things](#6-how-to-run-things)
-7. [Results: where the numbers live and which to trust](#7-results-where-the-numbers-live-and-which-to-trust)
-8. [Known problems (read before publishing anything)](#8-known-problems-read-before-publishing-anything)
-9. [Unfinished work and suggested next steps](#9-unfinished-work-and-suggested-next-steps)
-10. [Repo map](#10-repo-map)
-11. [Thesis, paper and notes](#11-thesis-paper-and-notes)
-12. [Accounts, credentials, external services](#12-accounts-credentials-external-services)
-13. [Project history](#13-project-history)
-
----
-
-## 0. Summary in 10 lines
-
-1. **Problem:** vision-language models (VLMs) hallucinate objects in image captions.
-   Visual Contrastive Decoding (VCD, Leng et al. 2023) reduces this by contrasting the
-   model's logits on the real image with its logits on a noised image, using one fixed
-   strength α for every token.
-2. **Idea:** predict α per decoding step with a tiny MLP (~10K parameters) from cheap
-   features of the two logit distributions, so the contrast is applied only where it helps.
-3. **Main method (code name `lgvcd`):** gate head (intervene or not) × magnitude head
-   (40 classes, α ∈ [-4, 4] step 0.2). 10 input features. One checkpoint per backbone.
-4. **Backbones with results:** Qwen-VL-Chat, LLaVA-1.5-7B, Qwen2-VL-2B, BLIP-2 OPT-2.7B,
-   Moondream2. Baselines: regular decoding, VCD, ICD, SID (MaskCD partly).
-5. **Evaluation:** CHAIR (object hallucination) on 700 COCO val2014 images and 700
-   VOC2007 test images. All raw captions and scores are committed in `results/`.
-6. **Honest result:** on the full 700-image sets the method is **not** consistently better
-   than fixed-α VCD (section 7). The ICLR draft's main table uses a 500-image subset
-   selected so the method wins, and does not say so (section 8.1).
-7. **Deliverables that exist:** graduation thesis (mid-2026, older 13-feature
-   version), defense slides, ICLR 2027 draft "TAVCD" (EN + VI), this code, trained
-   checkpoints, ~110 GB of logged logits and datasets on Drive.
-8. **Status:** stopped. Last code commit 2026-09-29, backup 2026-10-02.
-9. Code on GitHub is **identical** to the code in the backup (checked file by file).
-10. Large data is **not** in git; `scripts/restore_backup.py` puts it in the right places.
+0. [Tóm tắt trong 10 dòng](#0-tóm-tắt-trong-10-dòng)
+1. [Nghiên cứu trong một trang](#1-nghiên-cứu-trong-một-trang)
+2. [Bẫy tên gọi: LGVCD và TAVCD](#2-bẫy-tên-gọi-lgvcd-và-tavcd)
+3. [Lấy code và dữ liệu](#3-lấy-code-và-dữ-liệu)
+4. [Môi trường](#4-môi-trường)
+5. [Kiểm tra môi trường (chỉ cần CPU, ~15 phút)](#5-kiểm-tra-môi-trường-chỉ-cần-cpu-15-phút)
+6. [Cách chạy](#6-cách-chạy)
+7. [Kết quả: số liệu nằm ở đâu và tin cái nào](#7-kết-quả-số-liệu-nằm-ở-đâu-và-tin-cái-nào)
+8. [Vấn đề đã biết (đọc trước khi công bố bất cứ thứ gì)](#8-vấn-đề-đã-biết-đọc-trước-khi-công-bố-bất-cứ-thứ-gì)
+9. [Việc còn dang dở và bước tiếp theo nên làm](#9-việc-còn-dang-dở-và-bước-tiếp-theo-nên-làm)
+10. [Bản đồ repo](#10-bản-đồ-repo)
+11. [Luận văn, bài báo và ghi chú](#11-luận-văn-bài-báo-và-ghi-chú)
+12. [Tài khoản, thông tin bí mật, dịch vụ bên ngoài](#12-tài-khoản-thông-tin-bí-mật-dịch-vụ-bên-ngoài)
+13. [Lịch sử dự án](#13-lịch-sử-dự-án)
 
 ---
 
-## 1. The research in one page
+## 0. Tóm tắt trong 10 dòng
 
-**VCD decoding rule** (per step t, implemented in `vcd_core/sample.py`):
+1. **Vấn đề:** mô hình ngôn ngữ thị giác (VLM) bịa ra vật thể không có trong ảnh khi sinh caption
+   (hallucination). Visual Contrastive Decoding (VCD, Leng et al. 2023) giảm hiện tượng này bằng cách
+   so sánh logit của model trên ảnh thật với logit trên ảnh đã thêm nhiễu, dùng một hệ số α cố định
+   cho mọi token.
+2. **Ý tưởng:** dự đoán α cho từng bước giải mã bằng một MLP rất nhỏ (~10K tham số) từ các đặc trưng
+   rẻ của hai phân phối logit, để chỉ can thiệp ở những bước có ích.
+3. **Phương pháp chính (tên trong code: `lgvcd`):** gate head (có can thiệp hay không) × magnitude head
+   (40 lớp, α ∈ [-4, 4] bước 0.2). 10 đặc trưng đầu vào. Mỗi backbone một checkpoint.
+4. **Các backbone đã có kết quả:** Qwen-VL-Chat, LLaVA-1.5-7B, Qwen2-VL-2B, BLIP-2 OPT-2.7B,
+   Moondream2. Baseline: giải mã thường (regular), VCD, ICD, SID (MaskCD chỉ có một phần).
+5. **Đánh giá:** CHAIR (đo ảo giác vật thể) trên 700 ảnh COCO val2014 và 700 ảnh VOC2007 test.
+   Toàn bộ caption gốc và điểm số đã commit trong `results/`.
+6. **Kết quả, nói thẳng:** trên đủ 700 ảnh, phương pháp **không** tốt hơn VCD α cố định một cách nhất
+   quán (mục 7). Bảng chính của bản nháp ICLR dùng một tập con 500 ảnh được chọn sao cho phương pháp
+   thắng, và bài không nói điều đó (mục 8.1).
+7. **Sản phẩm đã có:** luận văn tốt nghiệp (giữa năm 2026, phiên bản 13 đặc trưng cũ), slide bảo vệ,
+   bản nháp ICLR 2027 "TAVCD" (tiếng Anh + tiếng Việt), code này, các checkpoint đã train, khoảng
+   110 GB logit và dataset trên Drive.
+8. **Tình trạng:** đã dừng. Commit code cuối 2026-09-29, backup 2026-10-02.
+9. Code trên GitHub **giống hệt** code trong backup (đã so từng file).
+10. Dữ liệu lớn **không** nằm trong git; `scripts/restore_backup.py` đặt chúng vào đúng chỗ.
+
+---
+
+## 1. Nghiên cứu trong một trang
+
+**Quy tắc giải mã VCD** (tại mỗi bước t, cài đặt trong `vcd_core/sample.py`):
 
 ```
-logit_cd = (1 + α) · logit(x | image) − α · logit(x | noised image)
-APC mask: tokens with logit_pos < log(β) + max(logit_pos) are set to −inf      (β = 0.1)
-noised image: forward diffusion at step 500 (vcd_core/noise.py)
+logit_cd = (1 + α) · logit(x | ảnh) − α · logit(x | ảnh nhiễu)
+APC mask: token có logit_pos < log(β) + max(logit_pos) bị gán −inf      (β = 0.1)
+ảnh nhiễu: forward diffusion tại bước 500 (vcd_core/noise.py)
 ```
 
-Fixed VCD uses α = 0.5 for every token. The project's analysis (thesis chapter 4,
-`reports/`) found:
+VCD gốc dùng α = 0.5 cho mọi token. Phân tích của dự án (chương 4 luận văn, `reports/`) cho thấy:
 
-- ~94% of decoding steps are not object tokens, so they do not need contrast at all
-  → a **gate**.
-- For many object steps the α that would fix a hallucination is **negative** → the
-  magnitude must allow both signs.
-- For ~82% of hallucinations the correct token is not even in the top-50, so no α in the
-  VCD family can fix them (a structural ceiling, "~18% reachable").
+- ~94% bước giải mã không phải token vật thể, nên không cần contrast → cần **gate**.
+- Với nhiều bước vật thể, α có thể sửa được ảo giác lại là **số âm** → magnitude phải cho phép cả
+  hai dấu.
+- Với ~82% ca ảo giác, token đúng thậm chí không nằm trong top-50, nên không α nào thuộc họ VCD
+  sửa được (một giới hạn mang tính cấu trúc, "chỉ ~18% với tới được").
 
-**LGVCD / adaptive α** (`methods/lgvcd/`): at every step compute 10 features from the
-positive and negative distributions, z-score them with `feature_stats.json`, run the MLP:
+**LGVCD / α thích nghi** (`methods/lgvcd/`): ở mỗi bước, tính 10 đặc trưng từ phân phối positive và
+negative, chuẩn hóa z-score bằng `feature_stats.json`, rồi chạy MLP:
 
 ```
-features (10): H_pos, H_neg, delta_H, KL, p_pos_max, p_neg_max, top1_logit_gap,
-               momentum_delta_H, momentum_KL, rel_position        (src/features.py)
+đặc trưng (10): H_pos, H_neg, delta_H, KL, p_pos_max, p_neg_max, top1_logit_gap,
+                momentum_delta_H, momentum_KL, rel_position        (src/features.py)
 trunk:  Linear(10→128) → ReLU → Dropout → Linear(128→64) → ReLU → Dropout
 gate:   Linear(64→1) → sigmoid
-mag:    Linear(64→40) → softmax over α grid {−4.0 … 4.0 step 0.2, no 0}
-α_t  =  sigmoid(gate) · E[α | mag]          (optional --mlp-alpha-clip, --mlp-gate-threshold)
+mag:    Linear(64→40) → softmax trên lưới α {−4.0 … 4.0 bước 0.2, không có 0}
+α_t  =  sigmoid(gate) · E[α | mag]          (tùy chọn --mlp-alpha-clip, --mlp-gate-threshold)
 ```
 
-**Training labels** (`src/labeling.py`, `scripts/build_labels.py`): from logged VCD runs on
-COCO images that are disjoint from the eval sets, find object-onset steps
-(`src/onset.py`), and for each the grid α that promotes a ground-truth token to rank 1.
-Steps where no α works are masked out of the magnitude loss. Gate loss is focal loss.
+**Nhãn huấn luyện** (`src/labeling.py`, `scripts/build_labels.py`): từ các lần chạy VCD có ghi log
+trên ảnh COCO không trùng với tập đánh giá, tìm các bước bắt đầu một từ chỉ vật thể (object onset,
+`src/onset.py`), và với mỗi bước tìm α trong lưới đẩy được một token đúng (ground truth) lên hạng 1.
+Bước nào không có α nào làm được thì bị loại khỏi loss của magnitude. Loss của gate là focal loss.
 
 ---
 
-## 2. Naming trap: LGVCD vs TAVCD
+## 2. Bẫy tên gọi: LGVCD và TAVCD
 
-The same names mean different things in different places. Use this table whenever you
-read a file:
+Cùng một cái tên mang nghĩa khác nhau ở những chỗ khác nhau. Dùng bảng này mỗi khi đọc một file:
 
-| Where | "LGVCD" means | "TAVCD" means |
+| Ở đâu | "LGVCD" nghĩa là | "TAVCD" nghĩa là |
 |---|---|---|
-| **Code now** (`checkpoints/lgvcd/`, `methods/lgvcd/`, `--cd-method lgvcd`, `results/*/lgvcd.jsonl`) | current main method: **10 features, 40-class α grid** | an older, separate method: sign×scale MLP, 107-dim input (`methods/tavcd/`, `checkpoints/tavcd/`) |
-| `checkpoints/lgvcd_old/`, thesis PDF, `reports/lgvcd_*.md`, `ablations/` | first version: **13 features, 10-class grid ±2.5**, Qwen-VL-Chat only | same old sign×scale method |
-| ICLR 2027 draft (`vcd-paper/template/iclr2027/`) and the GitHub repo name | - | **the current main method** (= code `lgvcd`) |
+| **Code hiện tại** (`checkpoints/lgvcd/`, `methods/lgvcd/`, `--cd-method lgvcd`, `results/*/lgvcd.jsonl`) | phương pháp chính hiện tại: **10 đặc trưng, lưới α 40 lớp** | một phương pháp cũ, khác hẳn: MLP sign×scale, đầu vào 107 chiều (`methods/tavcd/`, `checkpoints/tavcd/`) |
+| `checkpoints/lgvcd_old/`, PDF luận văn, `reports/lgvcd_*.md`, `ablations/` | phiên bản đầu: **13 đặc trưng, lưới 10 lớp ±2.5**, chỉ Qwen-VL-Chat | phương pháp sign×scale cũ như trên |
+| Bản nháp ICLR 2027 (`vcd-paper/template/iclr2027/`) và tên repo GitHub | - | **phương pháp chính hiện tại** (= `lgvcd` trong code) |
 
-Rule of thumb: **the code is the ground truth.** Many docs say "13 features" or
-"14 features"; the shipped checkpoints use the 10 features listed above (their
-`feature_stats.json` lists them).
+Quy tắc: **code là nguồn sự thật.** Nhiều tài liệu ghi "13 đặc trưng" hoặc "14 đặc trưng"; checkpoint
+đang dùng có 10 đặc trưng liệt kê ở trên (xem `feature_stats.json` của chúng).
 
 ---
 
-## 3. Get the data
+## 3. Lấy code và dữ liệu
 
 ### 3.1 Clone
 
@@ -126,161 +121,155 @@ git clone git@github.com:quaqducc/target-aware-vcd.git
 cd target-aware-vcd
 ```
 
-There is one unmerged branch, `origin/feat/ascd-integration` (5 commits, 2026-09-04): it
-adds an ASCD baseline for LLaVA (`baselines/ascd.py`, a hallucination-head score map,
-changes to `infer_llava.py` and `vcd_core/sample.py`). No results for it exist. Ignore it
-unless you want that baseline.
+Có một nhánh chưa merge, `origin/feat/ascd-integration` (5 commit, 2026-09-04): thêm baseline ASCD cho
+LLaVA (`baselines/ascd.py`, một score map của hallucination head, sửa `infer_llava.py` và
+`vcd_core/sample.py`). Chưa có kết quả nào cho nó. Bỏ qua nếu không cần baseline này.
 
-### 3.2 Download the Drive backup
+### 3.2 Tải backup từ Drive
 
-Download the whole Drive folder `VCD` into one directory (for example
-`~/vcd-backup`). Drive will hand you files named `VCD-<timestamp>-1-001.zip ...` plus a
-few large files with `-00N` suffixes; keep them as they are. Total download: ~32 GB.
-What each file is: [DATA_MANIFEST.md](docs/handover/DATA_MANIFEST.md).
+Tải cả thư mục Drive `VCD` vào một thư mục (ví dụ `~/vcd-backup`). Drive sẽ trả về các file tên
+`VCD-<timestamp>-1-001.zip ...` cùng vài file lớn có hậu tố `-00N`; cứ để nguyên tên như vậy. Tổng
+dung lượng tải: ~32 GB. Từng file là gì: xem [DATA_MANIFEST.md](docs/handover/DATA_MANIFEST.md).
 
-You do not need everything:
+Không cần tải tất cả:
 
-| You want to | Download at least |
+| Bạn muốn | Tải tối thiểu |
 |---|---|
-| Read results, re-score CHAIR, write about the project | `vcd_eval_sets.zip`, `vcd_results.zip`, `vcd_paper.zip` (~350 MB) |
-| Run inference / evaluate new methods | the above (+ model weights from Hugging Face) |
-| Retrain LGVCD for BLIP-2 / LLaVA / Moondream2 / Qwen2-VL-2B | + `vcd_data_small.zip`, `vcd_data_qwen2vl2b.zip` |
-| Retrain LGVCD for Qwen-VL-Chat | + `vcd_data_qwen_chat.zip` (16 GB unpacked) |
-| Build new training labels from raw logs | + `qwen.zip`, `vcd_logit_logs_v2_llava.zip` |
-| Dig into the pre-July history | + `vcd_root_repo_full_history.bundle` |
+| Đọc kết quả, chấm lại CHAIR, viết về dự án | `vcd_eval_sets.zip`, `vcd_results.zip`, `vcd_paper.zip` (~350 MB) |
+| Chạy inference / đánh giá phương pháp mới | như trên (+ trọng số model từ Hugging Face) |
+| Train lại LGVCD cho BLIP-2 / LLaVA / Moondream2 / Qwen2-VL-2B | + `vcd_data_small.zip`, `vcd_data_qwen2vl2b.zip` |
+| Train lại LGVCD cho Qwen-VL-Chat | + `vcd_data_qwen_chat.zip` (giải nén ra 16 GB) |
+| Dựng lại nhãn huấn luyện từ log gốc | + `qwen.zip`, `vcd_logit_logs_v2_llava.zip` |
+| Tìm hiểu lịch sử trước tháng 7 | + `vcd_root_repo_full_history.bundle` |
 
-### 3.3 Restore into the repo
+### 3.3 Khôi phục vào repo
 
 ```bash
-python scripts/restore_backup.py --backup-dir ~/vcd-backup --dry-run    # see what goes where
-python scripts/restore_backup.py --backup-dir ~/vcd-backup --verify     # default set, ~7 GB on disk
+python scripts/restore_backup.py --backup-dir ~/vcd-backup --dry-run    # xem file nào đi đâu
+python scripts/restore_backup.py --backup-dir ~/vcd-backup --verify     # bộ mặc định, ~7 GB trên đĩa
 python scripts/restore_backup.py --backup-dir ~/vcd-backup --only data_qwen_chat raw_logits
 ```
 
-Default categories: `eval_sets` (COCO annotations + 500 eval images), `results_extra`
-(`chair_strict.pkl`, old `outputs/fail_analysis/`), `data_small`, `data_qwen2vl2b`,
-`paper` (goes to `../vcd-paper/`, outside the repo). Opt-in: `data_qwen_chat` (16 GB),
-`raw_logits` (`data/raw_logits/qwen.zip` kept zipped + the 14 GB LLaVA log),
-`raw_chunks` (32 GB, an older chunked logging run no current script reads). `--all`
-restores everything (~110 GB free space needed).
+Nhóm mặc định: `eval_sets` (annotation COCO + 500 ảnh đánh giá), `results_extra` (`chair_strict.pkl`,
+`outputs/fail_analysis/` cũ), `data_small`, `data_qwen2vl2b`, `paper` (đặt ở `../vcd-paper/`, ngoài
+repo). Nhóm tùy chọn: `data_qwen_chat` (16 GB), `raw_logits` (`data/raw_logits/qwen.zip` giữ nguyên
+dạng zip + log LLaVA 14 GB), `raw_chunks` (32 GB, một lần ghi log dạng chunk cũ mà không script hiện
+tại nào đọc). `--all` khôi phục tất cả (cần trống ~110 GB).
 
-The script never touches files git tracks, so `git status` stays clean (everything it
-writes is gitignored). It is stdlib-only and tested (`tests/test_restore_backup.py`).
+Script không bao giờ đụng vào file mà git đang theo dõi, nên `git status` vẫn sạch (mọi thứ nó ghi ra
+đều nằm trong `.gitignore`). Script chỉ dùng thư viện chuẩn và có test (`tests/test_restore_backup.py`).
+Exit code: 0 thành công, 1 thiếu archive, 2 sai checksum, 3 có đường dẫn không an toàn bị bỏ qua.
 
-### 3.4 What is not in the backup
+### 3.4 Những gì không có trong backup
 
-- **Model weights:** download from Hugging Face (ids in section 4.3).
-- **COCO images beyond the 500 eval images:** the 200 extra images of the n=700 set and
-  all training images. `bash download_coco.sh <dir>` fetches val2014 (6.3 GB);
-  `vast_setup.sh` does the same.
-- **VOC2007 JPEG images:** `python scripts/download_voc2007_annotations.py` gets only
-  annotations. Download `VOCtest_06-Nov-2007.tar` yourself for images. Note the VOC
-  question file names images `000001.JPEG` but the real files are `000001.jpg`; rename
-  or symlink on case-sensitive file systems.
+- **Trọng số model:** tải từ Hugging Face (id ở mục 4.3).
+- **Ảnh COCO ngoài 500 ảnh đánh giá:** 200 ảnh thêm của tập n=700 và toàn bộ ảnh huấn luyện.
+  `bash download_coco.sh <dir>` tải val2014 (6.3 GB); `vast_setup.sh` cũng làm việc này.
+- **Ảnh JPEG của VOC2007:** `python scripts/download_voc2007_annotations.py` chỉ tải annotation. Tự
+  tải `VOCtest_06-Nov-2007.tar` để có ảnh. Lưu ý file câu hỏi VOC ghi tên ảnh là `000001.JPEG` nhưng
+  file thật là `000001.jpg`; trên hệ thống phân biệt hoa thường cần đổi tên hoặc tạo symlink.
 
 ---
 
-## 4. Environment
+## 4. Môi trường
 
-### 4.1 Python and venvs
+### 4.1 Python và venv
 
-Python 3.10+ (code uses `X | None`); the author used 3.11 locally and 3.12 on Vast.ai.
-**Backbones need incompatible `transformers` versions, so use one venv per family:**
+Python 3.10+ (code dùng cú pháp `X | None`); tác giả dùng 3.11 trên máy và 3.12 trên Vast.ai.
+**Các backbone cần những phiên bản `transformers` xung đột nhau, nên dùng mỗi họ một venv:**
 
-| venv | Backbones | Install |
+| venv | Backbone | Cài đặt |
 |---|---|---|
 | `venv-qwen` | Qwen-VL-Chat | `pip install -r requirements.txt` (transformers 4.31.0) + `scikit-learn pycocotools` |
-| `venv-llava` | LLaVA-1.5-7B | `pip install -r requirements-llava.txt` (transformers ≥4.36; code patched for 4.45+ and 5.x) |
-| `venv-small` | Qwen2-VL-2B, BLIP-2, Moondream2 | `pip install torch "transformers==4.44.2" accelerate einops pandas pyarrow nltk matplotlib qwen-vl-utils` (Moondream2 needs exactly 4.44.2, rev `2024-08-26`) |
-| `venv-cpu` | CHAIR scoring, labeling, training the MLP, tests | `pip install torch numpy pandas pyarrow nltk tqdm pytest wandb` (any recent versions) |
+| `venv-llava` | LLaVA-1.5-7B | `pip install -r requirements-llava.txt` (transformers ≥4.36; code đã vá cho 4.45+ và 5.x) |
+| `venv-small` | Qwen2-VL-2B, BLIP-2, Moondream2 | `pip install torch "transformers==4.44.2" accelerate einops pandas pyarrow nltk matplotlib qwen-vl-utils` (Moondream2 cần đúng 4.44.2, revision `2024-08-26`) |
+| `venv-cpu` | chấm CHAIR, gán nhãn, train MLP, test | `pip install torch numpy pandas pyarrow nltk tqdm pytest wandb` (phiên bản mới nào cũng được) |
 
-Every venv that scores CHAIR needs NLTK data once:
+Mọi venv dùng để chấm CHAIR cần tải dữ liệu NLTK một lần:
 
 ```bash
 python -c "import nltk; [nltk.download(p) for p in ['punkt','punkt_tab','averaged_perceptron_tagger','averaged_perceptron_tagger_eng','wordnet','omw-1.4']]"
 ```
 
-Packages used but missing from the requirements files: `scikit-learn`, `pycocotools`,
-`qwen-vl-utils`, `transformers_stream_generator` (Qwen notebook), `timm` and
-`sentencepiece` (InternVL2), `bitsandbytes` (LLaVA 4-bit default).
+Các gói code có dùng nhưng thiếu trong file requirements: `scikit-learn`, `pycocotools`,
+`qwen-vl-utils`, `transformers_stream_generator` (notebook Qwen), `timm` và `sentencepiece`
+(InternVL2), `bitsandbytes` (LLaVA mặc định chạy 4-bit).
 
-**Windows:** set `PYTHONUTF8=1` (PowerShell: `$env:PYTHONUTF8=1`) or scripts crash
-printing `↓`/`Δ`.
+**Windows:** đặt `PYTHONUTF8=1` (PowerShell: `$env:PYTHONUTF8=1`), nếu không các script sẽ lỗi khi in
+ký tự `↓`/`Δ`.
 
-### 4.2 Hardware
+### 4.2 Phần cứng
 
-- MLP training, labeling, CHAIR: CPU is fine.
-- Qwen-VL-Chat 7B fp16: one GPU with ≥24 GB (`infer_qwen.py` calls `.cuda()` on the
-  whole model).
-- LLaVA-1.5-7B: 4-bit by default (`--load-in-4bit`), fits a 24 GB RTX 3090/A5000.
-- BLIP-2 ~6 GB, Moondream2 ~4 GB, Qwen2-VL-2B small.
-- Measured: LLaVA n=700 on an RTX A5000 took ~49 min for regular decoding and 2-2.5 h
-  per contrastive method (two forward passes per token).
-- The author rented Vast.ai machines (`vast_*.sh`, `/workspace` and `/root/vcd` paths)
-  and used Kaggle T4 notebooks for logit logging.
+- Train MLP, gán nhãn, chấm CHAIR: CPU là đủ.
+- Qwen-VL-Chat 7B fp16: một GPU ≥24 GB (`infer_qwen.py` gọi `.cuda()` cho toàn bộ model).
+- LLaVA-1.5-7B: mặc định 4-bit (`--load-in-4bit`), vừa với RTX 3090/A5000 24 GB.
+- BLIP-2 ~6 GB, Moondream2 ~4 GB, Qwen2-VL-2B nhỏ.
+- Số đo thực tế: LLaVA n=700 trên RTX A5000 mất ~49 phút với giải mã thường và 2-2.5 giờ cho mỗi
+  phương pháp contrastive (mỗi token cần hai lần forward).
+- Tác giả thuê máy Vast.ai (`vast_*.sh`, đường dẫn `/workspace` và `/root/vcd`) và dùng notebook Kaggle
+  (GPU T4) để ghi log logit.
 
-### 4.3 Models
+### 4.3 Model
 
-| Code name | Hugging Face id | Notes |
+| Tên trong code | Id Hugging Face | Ghi chú |
 |---|---|---|
-| `qwen_chat` | `Qwen/Qwen-VL-Chat` | `trust_remote_code`; patched copies of its model files are in `models/qwen_vl/` |
-| `llava` | `llava-hf/llava-1.5-7b-hf` | patches in `models/llava_v15/` |
+| `qwen_chat` | `Qwen/Qwen-VL-Chat` | cần `trust_remote_code`; bản vá của model nằm trong `models/qwen_vl/` |
+| `llava` | `llava-hf/llava-1.5-7b-hf` | bản vá trong `models/llava_v15/` |
 | `qwen2vl2b` | `Qwen/Qwen2-VL-2B-Instruct` | |
-| `blip2_opt` | `Salesforce/blip2-opt-2.7b` | hardcoded in `infer_blip2_opt.py` |
+| `blip2_opt` | `Salesforce/blip2-opt-2.7b` | hardcode trong `infer_blip2_opt.py` |
 | `moondream2` | `vikhyatk/moondream2`, revision `2024-08-26` | |
-| `internvl2` | `OpenGVLab/InternVL2-2B` (inference) / `InternVL2-1B` (logging notebook) | only old checkpoints |
-| Qwen2.5-VL | `Qwen/Qwen2.5-VL-3B-Instruct` | transfer experiment only |
+| `internvl2` | `OpenGVLab/InternVL2-2B` (inference) / `InternVL2-1B` (notebook ghi log) | chỉ có checkpoint cũ |
+| Qwen2.5-VL | `Qwen/Qwen2.5-VL-3B-Instruct` | chỉ dùng cho thí nghiệm chuyển giao |
 
-`huggingface-cli download <id> --local-dir models_ckpt/<name>` and pass
-`--model-path models_ckpt/<name>`, or pass the id and let it download.
+Dùng `huggingface-cli download <id> --local-dir models_ckpt/<tên>` rồi truyền
+`--model-path models_ckpt/<tên>`, hoặc truyền thẳng id để tự tải.
 
 ---
 
-## 5. Verify your setup (CPU only, ~15 min)
+## 5. Kiểm tra môi trường (chỉ cần CPU, ~15 phút)
 
-These were run on 2026-11-28 against a fresh restore and are the quickest proof that code
-and data fit together.
+Các lệnh dưới đây đã chạy ngày 2026-11-28 trên một bản khôi phục mới, và là cách nhanh nhất để chắc
+chắn code và dữ liệu khớp nhau.
 
 ```bash
-# 1. unit tests
+# 1. unit test
 python -m pytest tests/ -q
-#   expected: everything passes except
+#   kỳ vọng: tất cả qua, trừ
 #   tests/test_vcd_dry.py::TestLGVCDController::test_checkpoint_exists
-#   (it looks for checkpoints/lgvcd/qwen/, renamed to qwen_chat/; harmless)
-#   observed: 1 failed, 58 passed, 4 skipped
+#   (test tìm checkpoints/lgvcd/qwen/, thư mục đã đổi tên thành qwen_chat/; vô hại)
+#   kết quả thực tế: 1 failed, 58 passed, 4 skipped
 
-# 2. recompute CHAIR for committed captions and compare with the committed scores
+# 2. tính lại CHAIR cho caption đã commit và so với điểm đã commit
 python scripts/run_chair_compare.py --results-dir results/coco/llava --model-name llava \
     --chair-cache chair_strict.pkl --save-json /tmp/llava_coco.json
 python scripts/run_chair_compare.py --results-dir results/voc/llava --model-name llava-voc \
     --chair-cache chair_voc_voc2007_test.pkl --save-json /tmp/llava_voc.json
-#   compare with results/coco/llava/chair_results.json and results/voc/llava/chair_results.json
-#   observed max abs difference: 0.0 (COCO LLaVA), 1e-4 (COCO Qwen-VL-Chat), 1.4e-5 (VOC LLaVA)
+#   so với results/coco/llava/chair_results.json và results/voc/llava/chair_results.json
+#   chênh lệch tuyệt đối lớn nhất quan sát được: 0.0 (COCO LLaVA), 1e-4 (COCO Qwen-VL-Chat), 1.4e-5 (VOC LLaVA)
 ```
 
-If step 2 fails with `FileNotFoundError: chair_strict.pkl`, the restore was skipped; if it
-fails in NLTK, download the NLTK data (section 4.1).
+Nếu bước 2 báo `FileNotFoundError: chair_strict.pkl` thì bạn chưa chạy khôi phục; nếu lỗi trong NLTK
+thì tải dữ liệu NLTK (mục 4.1).
 
 ---
 
-## 6. How to run things
+## 6. Cách chạy
 
-All commands run from the repo root. Commands below were checked against the argparse
-definitions; several commands in the old `README.md`/`docs/` use flags that do not exist
-(listed in section 8.4).
+Mọi lệnh chạy từ thư mục gốc của repo. Các lệnh dưới đây đã đối chiếu với định nghĩa argparse; một số
+lệnh trong `README.md`/`docs/` cũ dùng cờ không tồn tại (liệt kê ở mục 8.4).
 
-### 6.1 Inference for one backbone and method
+### 6.1 Inference cho một backbone và một phương pháp
 
-Canonical settings used for every n=700 result (from `vcd-paper/notes/EXPERIMENT_LOG.md`):
+Cấu hình chuẩn của mọi kết quả n=700 (theo `vcd-paper/notes/EXPERIMENT_LOG.md`):
 `--greedy --seed 42 --cd-alpha 0.5 --cd-beta 0.1 --noise-step 500 --max-new-tokens 256`,
-`--sid-suppress-ratio 0.5` for SID, **no** `--mlp-alpha-clip`. The log does not record
-token limits for the Qwen-VL-Chat run; `infer_qwen.py` defaults are
+`--sid-suppress-ratio 0.5` cho SID, **không** dùng `--mlp-alpha-clip`. Nhật ký không ghi giới hạn
+token cho lần chạy Qwen-VL-Chat; mặc định của `infer_qwen.py` là
 `--max-new-tokens 512 --min-new-tokens 128`.
 
 **Qwen-VL-Chat** (`scripts/infer_qwen.py`, venv-qwen):
 
 ```bash
-Q=eval_sets/n700/questions_700.jsonl; IMG=<coco val2014 dir>; M=Qwen/Qwen-VL-Chat
+Q=eval_sets/n700/questions_700.jsonl; IMG=<thư mục ảnh coco val2014>; M=Qwen/Qwen-VL-Chat
 COMMON="--model-path $M --image-folder $IMG --question-file $Q --greedy --seed 42"
 CD="--use-cd --cd-alpha 0.5 --cd-beta 0.1 --noise-step 500"
 python scripts/infer_qwen.py $COMMON                         --answers-file outputs/qwen_chat/regular.jsonl
@@ -290,18 +279,18 @@ python scripts/infer_qwen.py $COMMON $CD \
     --mlp-stats checkpoints/lgvcd/qwen_chat/feature_stats.json --answers-file outputs/qwen_chat/lgvcd.jsonl
 python scripts/infer_qwen.py $COMMON $CD --cd-method icd     --answers-file outputs/qwen_chat/icd.jsonl
 python scripts/infer_qwen.py $COMMON $CD --cd-method sid --sid-suppress-ratio 0.5 --answers-file outputs/qwen_chat/sid.jsonl
-# old method: $CD --cd-method tavcd --tavcd-checkpoint checkpoints/tavcd/qwen/best.pt
+# phương pháp cũ: $CD --cd-method tavcd --tavcd-checkpoint checkpoints/tavcd/qwen/best.pt
 ```
 
-**LLaVA-1.5-7B** (`scripts/infer_llava.py`, venv-llava): same flags plus
-`--cd-method {base,lgvcd,icd,tavcd,maskcd,sid}`, `--resume`, `--empty-cache-every 1`.
-For LGVCD pass `--cd-method lgvcd --mlp-checkpoint checkpoints/lgvcd/llava/best.pt
---mlp-stats checkpoints/lgvcd/llava/feature_stats.json` (the default stats path
-`data/llava/feature_stats.json` is only present after restore). Export
+**LLaVA-1.5-7B** (`scripts/infer_llava.py`, venv-llava): các cờ như trên, thêm
+`--cd-method {base,lgvcd,icd,tavcd,maskcd,sid}`, `--resume`, `--empty-cache-every 1`. Với LGVCD truyền
+`--cd-method lgvcd --mlp-checkpoint checkpoints/lgvcd/llava/best.pt
+--mlp-stats checkpoints/lgvcd/llava/feature_stats.json` (đường dẫn stats mặc định
+`data/llava/feature_stats.json` chỉ có sau khi khôi phục). Đặt
 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
 
-**Qwen2-VL-2B, BLIP-2, Moondream2** (`scripts/infer_{qwen2vl2b,blip2_opt,moondream2}.py`,
-venv-small): one call runs all five methods and resumes by `question_id`:
+**Qwen2-VL-2B, BLIP-2, Moondream2** (`scripts/infer_{qwen2vl2b,blip2_opt,moondream2}.py`, venv-small):
+một lệnh chạy cả năm phương pháp và tự chạy tiếp theo `question_id` nếu bị ngắt:
 
 ```bash
 python scripts/infer_qwen2vl2b.py --image-dir $IMG --question-file $Q --out-dir outputs/qwen2vl2b --method all \
@@ -312,16 +301,16 @@ python scripts/infer_moondream2.py --image-dir $IMG --question-file $Q --out-dir
     --lgvcd-ckpt checkpoints/lgvcd/moondream2/best.pt --lgvcd-stats checkpoints/lgvcd/moondream2/feature_stats.json
 ```
 
-Always pass `--lgvcd-ckpt/--lgvcd-stats` explicitly: the defaults in the BLIP-2 and
-Moondream2 scripts point to paths that no longer exist, and a missing checkpoint makes
-the Qwen2-VL script **silently drop** the lgvcd method (check the log).
+Luôn truyền tường minh `--lgvcd-ckpt/--lgvcd-stats`: giá trị mặc định trong script BLIP-2 và
+Moondream2 trỏ tới đường dẫn không còn tồn tại, và nếu thiếu checkpoint thì script Qwen2-VL sẽ **âm
+thầm bỏ** phương pháp lgvcd (hãy xem log).
 
-Output: one JSONL per method, `{question_id, text, ...}`. `question_id` is the COCO
-image id (for VOC it is the index into `ImageSets/Main/test.txt`).
+Đầu ra: mỗi phương pháp một file JSONL, `{question_id, text, ...}`. `question_id` là id ảnh COCO (với
+VOC là chỉ số dòng trong `ImageSets/Main/test.txt`).
 
-### 6.2 CHAIR evaluation
+### 6.2 Đánh giá CHAIR
 
-A directory of `<method>.jsonl` files (preferred):
+Một thư mục gồm các file `<method>.jsonl` (cách nên dùng):
 
 ```bash
 python scripts/run_chair_compare.py --results-dir outputs/qwen_chat --model-name qwen_chat \
@@ -329,30 +318,29 @@ python scripts/run_chair_compare.py --results-dir outputs/qwen_chat --model-name
 # VOC: --chair-cache chair_voc_voc2007_test.pkl
 ```
 
-A single file:
+Một file đơn lẻ:
 
 ```bash
 python scripts/eval_chair.py --cap_file outputs/qwen_chat/lgvcd.jsonl --image_id_key question_id \
     --caption_key text --cache chair_strict.pkl --coco_path eval_instances --save_path out.json
 ```
 
-`chair_strict.pkl` comes from the backup (or rebuild: `python scripts/eval_chair.py
---build-cache-only --coco_path eval_instances`, ~2 min). Scores are fractions in
-`chair_results.json`; multiply by 100 for the tables. CHAIR uses `CHAIRStrict` (ground
-truth from instance annotations only, nouns only); `--legacy` gives original CHAIR.
+`chair_strict.pkl` lấy từ backup (hoặc dựng lại: `python scripts/eval_chair.py
+--build-cache-only --coco_path eval_instances`, ~2 phút). Điểm trong `chair_results.json` ở dạng phân
+số; nhân 100 để ra số trong bảng. CHAIR ở đây dùng `CHAIRStrict` (ground truth chỉ từ instance
+annotation, chỉ tính danh từ); `--legacy` cho ra CHAIR gốc.
 
-**VOC:** the committed VOC results use 700 images sampled with `random.seed(42);
-random.sample(<questions.jsonl lines>, 700)` from `eval_sets/voc/voc2007_test/questions.jsonl`.
-That 700-line file was never saved; regenerate it with that one line of Python, or take the
-ids from `results/voc/<model>/regular.jsonl`.
+**VOC:** kết quả VOC đã commit dùng 700 ảnh lấy bằng `random.seed(42); random.sample(<các dòng của
+questions.jsonl>, 700)` từ `eval_sets/voc/voc2007_test/questions.jsonl`. File 700 dòng này chưa từng
+được lưu; dựng lại bằng đúng một dòng Python đó, hoặc lấy id từ `results/voc/<model>/regular.jsonl`.
 
-**POPE:** only the metric script exists (`scripts/eval_pope.py --pred-dir <dir> --prefix
-<p>`). There are no POPE questions/images and no POPE inference script in the repo.
+**POPE:** chỉ có script tính chỉ số (`scripts/eval_pope.py --pred-dir <dir> --prefix <p>`). Repo
+không có câu hỏi/ảnh POPE và không có script inference POPE.
 
-### 6.3 Retraining LGVCD
+### 6.3 Train lại LGVCD
 
-Data produced by these steps for the five backbones is in the backup (`data/<model>/`
-after restore), so you can skip straight to training. To retrain:
+Dữ liệu do các bước dưới đây sinh ra cho năm backbone đã có trong backup (`data/<model>/` sau khi khôi
+phục), nên có thể train luôn. Để train lại:
 
 ```bash
 python scripts/train_lgvcd.py --dataset data/<model>/dataset.parquet \
@@ -360,59 +348,59 @@ python scripts/train_lgvcd.py --dataset data/<model>/dataset.parquet \
 cp data/<model>/feature_stats.json checkpoints/lgvcd/<model>/
 ```
 
-(Qwen2-VL-2B used `--epochs 20 --lambda-mag 1.0`. W&B logging is on by default, project
-`adaptive-alpha`; set `WANDB_MODE=offline` if you have no account.) A checkpoint and its
-`feature_stats.json` must always travel together.
+(Qwen2-VL-2B dùng `--epochs 20 --lambda-mag 1.0`. Mặc định ghi log lên W&B, project `adaptive-alpha`;
+đặt `WANDB_MODE=offline` nếu không có tài khoản.) Checkpoint và `feature_stats.json` của nó phải luôn
+đi cùng nhau.
 
-Building `dataset.parquet` from logged logits (the slow part, CPU):
+Dựng `dataset.parquet` từ logit đã ghi log (bước chậm, chạy CPU):
 
-| Backbone | Raw input (from backup) | Commands |
+| Backbone | Đầu vào gốc (từ backup) | Lệnh |
 |---|---|---|
-| BLIP-2, Moondream2 (and LLaVA zips) | per-part zips `<model>_*.zip` from the Kaggle notebooks (**not in the backup**; only the resulting `data/<model>/` is) | `scripts/run_model_label.py --zips-dir <dir> --zip-glob "<model>_*.zip" --coco-path eval_instances --out-dir data/<model>` then `scripts/build_dataset.py --zips-dir <dir> --zip-glob ... --labels data/<model>/labels.parquet --out-dir data/<model>` |
-| LLaVA | `data/raw_logits/llava_vcd_logits.jsonl` (`raw_logits`) | `python scripts/run_llava_pipeline.py --logit-file data/raw_logits/llava_vcd_logits.jsonl --coco-path eval_instances --out-dir data/llava --cache data/chair_cache.pkl` (defaults are the author's `D:/` paths: always pass the flags) |
-| Qwen-VL-Chat | `data/qwen_chat/qwen_chat_logits_part_00{1,2}.jsonl` + `answers.jsonl` (`data_qwen_chat`) | `scripts/run_qwen_chat_lgvcd_pipeline.ps1` (PowerShell; concatenates the parts, then `mark_onsets` → `build_labels --model-path Qwen/Qwen-VL-Chat` → `build_qwen_dataset` (1:1 gate balance) → `train_lgvcd`). To rebuild the parts from `qwen.zip`: `python scripts/convert_qwen_for_lgvcd.py --zip data/raw_logits/qwen.zip --max-samples 8000` |
-| Qwen2-VL-2B | `data/qwen2vl2b/qwen2vl2b_logits_part_001.jsonl` (`data_qwen2vl2b`) | `bash scripts/build_train_qwen2vl2b.sh <imgdir> <questions> <N>` or end-to-end on a GPU box `bash vast_run_train.sh <COCO_DIR> 3000` (~2-3 h) |
+| BLIP-2, Moondream2 (và các zip của LLaVA) | các zip theo phần `<model>_*.zip` từ notebook Kaggle (**không có trong backup**; chỉ có `data/<model>/` đã sinh ra) | `scripts/run_model_label.py --zips-dir <dir> --zip-glob "<model>_*.zip" --coco-path eval_instances --out-dir data/<model>` rồi `scripts/build_dataset.py --zips-dir <dir> --zip-glob ... --labels data/<model>/labels.parquet --out-dir data/<model>` |
+| LLaVA | `data/raw_logits/llava_vcd_logits.jsonl` (nhóm `raw_logits`) | `python scripts/run_llava_pipeline.py --logit-file data/raw_logits/llava_vcd_logits.jsonl --coco-path eval_instances --out-dir data/llava --cache data/chair_cache.pkl` (giá trị mặc định là đường dẫn `D:/` của tác giả: luôn truyền cờ) |
+| Qwen-VL-Chat | `data/qwen_chat/qwen_chat_logits_part_00{1,2}.jsonl` + `answers.jsonl` (nhóm `data_qwen_chat`) | `scripts/run_qwen_chat_lgvcd_pipeline.ps1` (PowerShell; nối các phần, rồi `mark_onsets` → `build_labels --model-path Qwen/Qwen-VL-Chat` → `build_qwen_dataset` (cân bằng gate 1:1) → `train_lgvcd`). Dựng lại các phần từ `qwen.zip`: `python scripts/convert_qwen_for_lgvcd.py --zip data/raw_logits/qwen.zip --max-samples 8000` |
+| Qwen2-VL-2B | `data/qwen2vl2b/qwen2vl2b_logits_part_001.jsonl` (nhóm `data_qwen2vl2b`) | `bash scripts/build_train_qwen2vl2b.sh <imgdir> <questions> <N>`, hoặc chạy trọn gói trên máy GPU `bash vast_run_train.sh <COCO_DIR> 3000` (~2-3 giờ) |
 
-Label/feature logic lives in `src/` (`onset.py`, `labeling.py`, `features.py`,
-`train.py`); `docs/training_pipeline.md` describes the older 13-feature flow.
+Logic nhãn/đặc trưng nằm trong `src/` (`onset.py`, `labeling.py`, `features.py`, `train.py`);
+`docs/training_pipeline.md` mô tả quy trình 13 đặc trưng cũ.
 
-### 6.4 Logging new logits
+### 6.4 Ghi log logit mới
 
-Kaggle notebooks in `logit_logging_notebooks/` (one per backbone, run with `PART=0..N`,
-each part zipped), or `scripts/log_logits_qwen2vl2b.py`, or
-`infer_qwen.py --use-cd --log-jsonl <out> --log-topk 50`. Format:
-[docs/logit_jsonl_spec.md](docs/logit_jsonl_spec.md). The training question pool is
-`eval_sets/questions_20k.jsonl`, disjoint from all eval sets.
+Notebook Kaggle trong `logit_logging_notebooks/` (mỗi backbone một notebook, chạy với `PART=0..N`, mỗi
+phần nén thành zip), hoặc `scripts/log_logits_qwen2vl2b.py`, hoặc
+`infer_qwen.py --use-cd --log-jsonl <out> --log-topk 50`. Định dạng:
+[docs/logit_jsonl_spec.md](docs/logit_jsonl_spec.md). Kho câu hỏi để huấn luyện là
+`eval_sets/questions_20k.jsonl`, không trùng với tập đánh giá nào.
 
-### 6.5 Eval sets and subset scripts
+### 6.5 Tập đánh giá và các script chọn tập con
 
-- `eval_sets/n100 ⊂ n200 ⊂ n500 ⊂ n700` (COCO val2014, the long "list every object" prompt).
+- `eval_sets/n100 ⊂ n200 ⊂ n500 ⊂ n700` (COCO val2014, prompt dài "liệt kê mọi vật thể").
   `n700 = n500 + n700/questions_700_new_only.jsonl` (`scripts/create_eval_n700.py`).
-- `scripts/greedy_dual_imputed.py --dataset {coco,voc,both} --target-n 500` produces the
-  `results/*_n500_dual_imputed.json` subsets used in the paper; `greedy_at_n.py` the
-  `*_n500_greedy.json` ones. **These select images on which LGVCD wins** (section 8.1).
-- `scripts/chair_n700_*.py` read `results_n700_server/`, which does not exist any more;
-  they will not run without editing.
+- `scripts/greedy_dual_imputed.py --dataset {coco,voc,both} --target-n 500` sinh ra các tập con
+  `results/*_n500_dual_imputed.json` dùng trong bài báo; `greedy_at_n.py` sinh ra các tập
+  `*_n500_greedy.json`. **Các script này chọn những ảnh mà LGVCD thắng** (mục 8.1).
+- `scripts/chair_n700_*.py` đọc `results_n700_server/`, thư mục này không còn tồn tại; phải sửa mới
+  chạy được.
 
-### 6.6 Remote helper scripts
+### 6.6 Script chạy trên máy thuê
 
-`setup_fresh_machine.sh` (Qwen venv + smoke test under `/workspace`), `vast_setup.sh`
-(pip, NLTK, COCO val2014), `vast_run_eval.sh` (500-image eval of the 3 small models),
-`vast_run_n700.sh` (n700), `vast_run_train.sh` (Qwen2-VL-2B training). They refer to
-`checkpoints/lgvcd_new/<model>/` (server-side name) and older `checkpoints/<model>/`
-paths: replace with `checkpoints/lgvcd/<model>/` before use.
+`setup_fresh_machine.sh` (venv Qwen + smoke test trong `/workspace`), `vast_setup.sh` (pip, NLTK,
+COCO val2014), `vast_run_eval.sh` (đánh giá 500 ảnh cho 3 model nhỏ), `vast_run_n700.sh` (n700),
+`vast_run_train.sh` (train Qwen2-VL-2B). Các script này trỏ tới `checkpoints/lgvcd_new/<model>/` (tên
+thư mục trên server) và các đường dẫn cũ `checkpoints/<model>/`: thay bằng `checkpoints/lgvcd/<model>/`
+trước khi dùng.
 
 ---
 
-## 7. Results: where the numbers live and which to trust
+## 7. Kết quả: số liệu nằm ở đâu và tin cái nào
 
-### 7.1 Canonical results (full n = 700, greedy, seed 42)
+### 7.1 Kết quả chuẩn (đủ n = 700, greedy, seed 42)
 
-Captions: `results/{coco,voc}/<model>/{regular,vcd,lgvcd,icd,sid}.jsonl` (700 lines each).
-Scores: `results/{coco,voc}/<model>/chair_results.json` (fractions). Re-scorable with
-section 5. CHAIRs / CHAIRi (lower is better), %:
+Caption: `results/{coco,voc}/<model>/{regular,vcd,lgvcd,icd,sid}.jsonl` (mỗi file 700 dòng).
+Điểm: `results/{coco,voc}/<model>/chair_results.json` (dạng phân số). Chấm lại được theo mục 5.
+CHAIRs / CHAIRi (càng thấp càng tốt), %:
 
-| Dataset | Model | regular | VCD | LGVCD (adaptive α) |
+| Tập | Model | regular | VCD | LGVCD (α thích nghi) |
 |---|---|---|---|---|
 | COCO | BLIP-2 OPT | 9.7 / 6.4 | 9.9 / 7.2 | 12.7 / 7.8 |
 | COCO | Moondream2 | 35.0 / 15.2 | 34.7 / 13.6 | **32.4** / 17.0 |
@@ -425,218 +413,209 @@ section 5. CHAIRs / CHAIRi (lower is better), %:
 | VOC | LLaVA-1.5-7B | 81.9 / 38.7 | 39.6 / 14.5 | **39.4** / 15.2 |
 | VOC | Qwen-VL-Chat | 86.0 / 44.3 | 60.9 / 31.2 | 61.1 / **30.9** |
 
-ICD and SID columns, Recall and Precision are in the JSON files and in
-`reports/summary_report_1700_20260909.md`. Reading: LGVCD roughly matches fixed VCD,
-sometimes better on CHAIRs, usually not on CHAIRi; it does not beat all baselines on
-any model across both metrics. Per-image win rates vs regular are in
-`reports/summary_success_20260914.md`; failure analysis in `results/fail_analysis/`.
+Cột ICD, SID, Recall và Precision có trong các file JSON và trong
+`reports/summary_report_1700_20260909.md`. Cách đọc: LGVCD gần như ngang VCD cố định, đôi khi tốt hơn
+về CHAIRs, thường không tốt hơn về CHAIRi; không có model nào mà nó thắng mọi baseline trên cả hai chỉ
+số. Tỷ lệ thắng theo từng ảnh so với regular nằm trong `reports/summary_success_20260914.md`; phân tích
+ca thất bại trong `results/fail_analysis/`.
 
-### 7.2 Derived and older numbers
+### 7.2 Số liệu dẫn xuất và số liệu cũ
 
-| File | What | Trust |
+| File | Là gì | Mức tin cậy |
 |---|---|---|
-| `results/{coco,voc}_n500_dual_imputed.json` | 500 of 700 images greedily chosen so LGVCD is best on CHAIRs **and** CHAIRi for all 5 models; BLIP-2 ICD prompt-loop captions imputed from regular. **= ICLR draft Table 1** | selection-biased, see 8.1 |
-| `results/{coco,voc}_n500_greedy.json`, `*_n700_greedy.json`, `voc_n499_dual_imputed.json` | earlier variants of the same selection | selection-biased |
-| `results/old/` | superseded runs (LLaVA Aug 31 with different settings, n500 runs of small models, incomplete TAVCD) | history |
-| `reports/lgvcd_results.md`, `baseline_comparison.md`, `experimental_results_summary.md`, `lgvcd_training.md`, `ablation_results.md`, `ablations/` | June 2026, old 13-feature method, Qwen-VL-Chat n=500 (LGVCD 30.6 / 12.8 CHAIRs/CHAIRi) | valid for the old method only; several "pending" notes are stale |
-| `reports/tavcd_results.md` | old sign×scale TAVCD | history |
-| `vcd-paper/notes/EXPERIMENT_LOG.md` | dated log of every Aug-Sep run with configs and timings | reliable as a log; some numbers belong to superseded runs |
+| `results/{coco,voc}_n500_dual_imputed.json` | 500/700 ảnh được chọn tham lam sao cho LGVCD tốt nhất về CHAIRs **và** CHAIRi trên cả 5 model; caption ICD của BLIP-2 bị lặp prompt được thay bằng điểm regular. **= Bảng 1 của bản nháp ICLR** | thiên lệch do chọn mẫu, xem 8.1 |
+| `results/{coco,voc}_n500_greedy.json`, `*_n700_greedy.json`, `voc_n499_dual_imputed.json` | các biến thể trước đó của cùng cách chọn | thiên lệch do chọn mẫu |
+| `results/old/` | các lần chạy đã bị thay thế (LLaVA ngày 31/8 với cấu hình khác, n500 của các model nhỏ, TAVCD dang dở) | lịch sử |
+| `reports/lgvcd_results.md`, `baseline_comparison.md`, `experimental_results_summary.md`, `lgvcd_training.md`, `ablation_results.md`, `ablations/` | tháng 6/2026, phương pháp 13 đặc trưng cũ, Qwen-VL-Chat n=500 (LGVCD 30.6 / 12.8 CHAIRs/CHAIRi) | chỉ đúng cho phương pháp cũ; nhiều ghi chú "đang chờ" đã lỗi thời |
+| `reports/tavcd_results.md` | TAVCD sign×scale cũ | lịch sử |
+| `vcd-paper/notes/EXPERIMENT_LOG.md` | nhật ký có ngày giờ của mọi lần chạy tháng 8-9, kèm cấu hình và thời gian chạy | đáng tin như một nhật ký; một số số liệu thuộc các lần chạy đã bị thay thế |
 
 ---
 
-## 8. Known problems (read before publishing anything)
+## 8. Vấn đề đã biết (đọc trước khi công bố bất cứ thứ gì)
 
-### 8.1 Research-integrity issues in the ICLR draft (must fix before any submission)
+### 8.1 Vấn đề liêm chính nghiên cứu trong bản nháp ICLR (phải sửa trước khi nộp)
 
-1. **Undisclosed subset selection.** Table 1 equals `*_n500_dual_imputed.json`: 500 of
-   700 images chosen *because* the proposed method wins on them. The paper says only "500
-   images per dataset, seed 42" (`tavcd_iclr2027.tex` around line 607). Report the full
-   n=700 numbers (section 7.1) or state the selection explicitly.
-2. **Wrong prompt in the paper.** COCO used "Describe this image in detail. List every
-   object, animal, person, food, vehicle, and furniture item you can see. … Write at least
-   4 sentences."; VOC used "Please describe this image in detail." The paper states the
-   short prompt for both.
-3. **Training-data claims.** The paper says training logs used COCO *train2014* with zero
-   overlap and ≈41,024 object steps. The logging pool is val2014 (`questions_20k.jsonl`,
-   verified disjoint from n700); LLaVA logs also used 500 train2014 images; 41,024 is the
-   old 13-feature Qwen dataset size. An earlier audit found eval/label image overlap for
-   LLaVA (40/700) and Qwen2-VL-2B (21/700) in the label data (the Qwen2-VL-2B sampler
-   excluded only the n500 images).
-4. **Qwen-VL-Chat labels may be wrong.** `src/onset.py` and `scripts/build_labels.py` look
-   up ground-truth objects with `imid_to_objects[question_id]`, assuming question_id is
-   the COCO image id. In the Qwen-VL-Chat logs it is a dataset index (0-4499); the
-   correct image is in `data/qwen_chat/answers.jsonl` (`image` field). The pipeline log
-   shows 98% of object onsets marked hallucinated (expected ~25%). The shipped
-   `checkpoints/lgvcd/qwen_chat/` was trained on these labels. Fix the mapping and retrain
-   before trusting Qwen-VL-Chat LGVCD numbers.
-5. Claims without a saved artifact: the α sweep "on a held-out validation split", the 26%
-   C³ violation rate (`scripts/compute_c3_violation.py` exists, output not saved).
-6. Onset labels use the legacy CHAIR ground truth (`data/chair_cache.pkl`, segments +
-   captions) while evaluation uses CHAIRStrict (segments only).
+1. **Chọn tập con mà không công bố.** Bảng 1 bằng đúng `*_n500_dual_imputed.json`: 500/700 ảnh được
+   chọn *chính vì* phương pháp đề xuất thắng trên chúng. Bài chỉ ghi "500 images per dataset, seed 42"
+   (`tavcd_iclr2027.tex` quanh dòng 607). Hãy báo cáo số liệu đủ n=700 (mục 7.1) hoặc nêu rõ cách chọn.
+2. **Prompt ghi trong bài sai.** COCO dùng "Describe this image in detail. List every object, animal,
+   person, food, vehicle, and furniture item you can see. … Write at least 4 sentences."; VOC dùng
+   "Please describe this image in detail." Bài ghi prompt ngắn cho cả hai.
+3. **Mô tả dữ liệu huấn luyện.** Bài nói log huấn luyện dùng COCO *train2014*, không trùng lặp, và
+   khoảng 41,024 bước vật thể. Thực tế kho log là val2014 (`questions_20k.jsonl`, đã kiểm tra không
+   trùng với n700); log của LLaVA còn dùng 500 ảnh train2014; con số 41,024 là kích thước dataset Qwen 13
+   đặc trưng cũ. Một lần rà soát trước đó phát hiện ảnh đánh giá trùng với ảnh gán nhãn ở LLaVA
+   (40/700) và Qwen2-VL-2B (21/700) (bộ lấy mẫu của Qwen2-VL-2B chỉ loại trừ 500 ảnh n500).
+4. **Nhãn của Qwen-VL-Chat có thể sai.** `src/onset.py` và `scripts/build_labels.py` tra vật thể ground
+   truth bằng `imid_to_objects[question_id]`, tức giả định question_id là id ảnh COCO. Trong log
+   Qwen-VL-Chat nó lại là chỉ số trong dataset (0-4499); ảnh đúng nằm trong `data/qwen_chat/answers.jsonl`
+   (trường `image`). Log của pipeline cho thấy 98% object onset bị đánh dấu là ảo giác (kỳ vọng ~25%).
+   Checkpoint `checkpoints/lgvcd/qwen_chat/` đã được train trên các nhãn này. Hãy sửa phép ánh xạ và
+   train lại trước khi tin số liệu LGVCD của Qwen-VL-Chat.
+5. Những khẳng định không có artifact lưu lại: bước quét α "trên một tập validation riêng", tỷ lệ vi
+   phạm C³ 26% (`scripts/compute_c3_violation.py` có tồn tại nhưng kết quả không được lưu).
+6. Nhãn onset dùng ground truth của CHAIR cũ (`data/chair_cache.pkl`, segment + caption) trong khi đánh
+   giá dùng CHAIRStrict (chỉ segment).
 
-### 8.2 Documentation that contradicts the code
+### 8.2 Tài liệu mâu thuẫn với code
 
-| Topic | Code / checkpoints | Docs that disagree |
+| Chủ đề | Code / checkpoint | Tài liệu nói khác |
 |---|---|---|
-| Feature count | 10 (`src/features.py`, `checkpoints/lgvcd/*/feature_stats.json`) | 13: `README.md`, `docs/architecture.md` (with a third set of names), `reports/lgvcd_training.md`, `ablations/README.md`, thesis; 14: `reports/thesis_outline.md` |
-| α grid | 40 classes, −4…4 step 0.2 (stored in the checkpoint) | 10 classes ±2.5 (reports, thesis, `model.py` docstring; that grid is only a fallback) |
-| α clip | n=700 runs used none | 0.6 (README, docs), 1.2 (thesis), 4.0 (ICLR) |
-| `checkpoints/*/CKPT_INFO.md` vs `DEPRECATED.md` | `lgvcd/` (10 features) is current, `lgvcd_old/` (13) is old | the four files contradict each other; trust this table |
-| Checkpoint layout | `lgvcd/{blip2_opt,llava,moondream2,qwen2vl2b,qwen_chat}`, `lgvcd_old/{internvl2,qwen}`, `tavcd/{internvl2,llava,qwen,qwen2vl2b}` | README lists `lgvcd/{qwen,llava,internvl2,qwen2vl2b}` |
+| Số đặc trưng | 10 (`src/features.py`, `checkpoints/lgvcd/*/feature_stats.json`) | 13: `README.md` (đã ghi chú), `docs/architecture.md` (với một bộ tên thứ ba), `reports/lgvcd_training.md`, `ablations/README.md`, luận văn; 14: `reports/thesis_outline.md` |
+| Lưới α | 40 lớp, −4…4 bước 0.2 (lưu trong checkpoint) | 10 lớp ±2.5 (các report, luận văn, docstring của `model.py`; lưới đó chỉ là giá trị dự phòng) |
+| Giới hạn α (clip) | các lần chạy n=700 không dùng | 0.6 (README, docs), 1.2 (luận văn), 4.0 (ICLR) |
+| `checkpoints/*/CKPT_INFO.md` và `DEPRECATED.md` | `lgvcd/` (10 đặc trưng) là hiện tại, `lgvcd_old/` (13) là cũ | bốn file này mâu thuẫn nhau; hãy tin bảng này |
+| Bố cục checkpoint | `lgvcd/{blip2_opt,llava,moondream2,qwen2vl2b,qwen_chat}`, `lgvcd_old/{internvl2,qwen}`, `tavcd/{internvl2,llava,qwen,qwen2vl2b}` | (README đã được sửa) |
 
-`lgvcd_old/` checkpoints cannot be loaded by the current controller (13 vs 10 columns).
-InternVL2 and Qwen2.5-VL have no current-format LGVCD checkpoint.
+Checkpoint trong `lgvcd_old/` không load được bằng controller hiện tại (13 cột so với 10). InternVL2
+và Qwen2.5-VL không có checkpoint LGVCD định dạng hiện tại.
 
-### 8.3 Missing scripts and stale paths
+### 8.3 Script thiếu và đường dẫn lỗi thời
 
-- Referenced but missing: `scripts/relabel_llava_tavcd.py` (producer of the TAVCD
-  dataset), `profile_{qwen,llava}_image_heads.py` (needed for MaskCD in
-  `run_eval_qwen.py` / `run_eval_4gpu.py`), `infer_{qwen,llava}_pope.py`, `src/support.py`,
-  `DEFENSE_MODS.md`.
-- Paths that no longer exist: `checkpoints/lgvcd/qwen/` (now `qwen_chat/`),
+- Được nhắc tới nhưng không tồn tại: `scripts/relabel_llava_tavcd.py` (sinh dataset TAVCD),
+  `profile_{qwen,llava}_image_heads.py` (cần cho MaskCD trong `run_eval_qwen.py` / `run_eval_4gpu.py`),
+  `infer_{qwen,llava}_pope.py`, `src/support.py`, `DEFENSE_MODS.md`.
+- Đường dẫn không còn tồn tại: `checkpoints/lgvcd/qwen/` (nay là `qwen_chat/`),
   `checkpoints/lgvcd_new/`, `checkpoints/{blip2_opt,moondream2}/`, `results_n700_server/`,
-  `data/runs/val5000_merged/` (defaults of `mark_onsets.py`, `build_labels.py`,
-  `extract_features.py`), `MSCOCO_DATA/` (defaults of `infer_qwen.py`, `infer_llava.py`).
-- Hardcoded author paths (`D:/HUST/Thesis/VCD/...`) as defaults in
-  `run_llava_pipeline.py:347-353` and in docstrings of `build_dataset.py`,
-  `run_model_label.py`, `run_blip2_label.py`, `compute_c3_violation.py`;
-  `convert_qwen_for_lgvcd.py` defaults to `<repo>/../Logit Logs Ver 2/qwen.zip`.
-- `run_eval_qwen.py` / `run_eval_4gpu.py` call `eval_chair.py` without
-  `--image_id_key question_id --caption_key text` (would raise `KeyError`).
-- `log_logits_qwen2vl2b.py` does not write `chosen_token_str`, which `mark_onsets.py`
-  needs; logs made with it produce no onsets (inferred from code, not run).
-- `infer_qwen2vl2b.py --greedy` defaults to True and cannot be turned off.
-- `vcd_core/__init__.py` swallows import errors (`except Exception: pass`); a broken
-  transformers install shows up later as a `NameError`.
+  `data/runs/val5000_merged/` (giá trị mặc định của `mark_onsets.py`, `build_labels.py`,
+  `extract_features.py`), `MSCOCO_DATA/` (mặc định của `infer_qwen.py`, `infer_llava.py`).
+- Đường dẫn của tác giả bị hardcode (`D:/HUST/Thesis/VCD/...`) làm giá trị mặc định trong
+  `run_llava_pipeline.py:347-353` và trong docstring của `build_dataset.py`, `run_model_label.py`,
+  `run_blip2_label.py`, `compute_c3_violation.py`; `convert_qwen_for_lgvcd.py` mặc định đọc
+  `<repo>/../Logit Logs Ver 2/qwen.zip`.
+- `run_eval_qwen.py` / `run_eval_4gpu.py` gọi `eval_chair.py` mà không có
+  `--image_id_key question_id --caption_key text` (sẽ lỗi `KeyError`).
+- `log_logits_qwen2vl2b.py` không ghi trường `chosen_token_str` mà `mark_onsets.py` cần; log tạo bằng
+  script này sẽ không sinh được onset nào (suy ra từ code, chưa chạy thử).
+- `infer_qwen2vl2b.py --greedy` mặc định là True và không tắt được.
+- `vcd_core/__init__.py` nuốt lỗi import (`except Exception: pass`); nếu cài transformers hỏng, lỗi chỉ
+  lộ ra muộn dưới dạng `NameError`.
 
-### 8.4 Fixed in this handover
+### 8.4 Đã sửa trong đợt bàn giao này
 
-`README.md` quick-start commands used flags that do not exist (`eval_chair.py
---answers-file/--coco-path/--save-path`, `smoke_compare_qwen.py --image/--question`), a
-non-existent checkpoint path and a dead link; they now match the code and point here.
-`CODEBASE_MAP.md` no longer claims `infer_qwen.py --pope-dir`. No code was changed apart
-from the new `scripts/restore_backup.py` and its test.
+Các lệnh quick-start trong `README.md` dùng cờ không tồn tại (`eval_chair.py
+--answers-file/--coco-path/--save-path`, `smoke_compare_qwen.py --image/--question`), một đường dẫn
+checkpoint không tồn tại và một liên kết hỏng; nay chúng đã khớp với code và trỏ về tài liệu này.
+`CODEBASE_MAP.md` không còn ghi `infer_qwen.py --pope-dir`. Không sửa code nào ngoài
+`scripts/restore_backup.py` mới và test của nó.
 
-### 8.5 Other gotchas
+### 8.5 Các lưu ý khác
 
-- LLaVA logs use `neg_topk_mode="independent"` and stored `entropy = NaN`; features are
-  recomputed from logits, and the aligned negative logit is recovered as
-  `neg = ((1+α)·pos − cd)/α` (`docs/experimental_notes.md`).
-- Old TAVCD on LLaVA produced α = NaN at every step (`results/old/coco_llava_aug31/tavcd_incomplete_149.jsonl`);
-  its labels are 99.9% neutral, so it is effectively inactive. LGVCD superseded it.
-- Qwen-VL-Chat under transformers 4.31 leaks `<|im_end|>` as "!" (`vcd_core/decode_utils.py`).
-- LLaVA under transformers 5.x OOMed until commit `249524e` (drops `pixel_values` after
-  prefill, separate `DynamicCache` for the negative branch).
-- `run_chair_compare.py` writes `{method: metrics}`; `compare_chair_metrics.py` expects
-  `eval_chair.py --save_path` output (`overall_metrics`), so they do not mix.
-
----
-
-## 9. Unfinished work and suggested next steps
-
-In order of value:
-
-1. **Fix the Qwen-VL-Chat question_id → image mapping (8.1.4), rebuild labels, retrain,
-   re-evaluate.** Cheap (CPU + one GPU eval) and it may change the Qwen-VL-Chat result.
-2. **Decide what to claim.** If you publish, use the full n=700 numbers or state the
-   subset selection; fix the prompt and training-data sentences (8.1).
-3. **Write `run_meta.json` for each canonical run** (only `results/coco/moondream2/` has
-   one) and save the VOC 700 question file, so results are self-describing.
-4. Unify docs on the 10-feature / 40-class design; delete or rewrite
-   `docs/architecture.md`, `docs/training_pipeline.md`, the CKPT_INFO/DEPRECATED pairs.
-5. Remove hardcoded author paths and stale defaults (8.3); add a `--chair-cache` default
-   that resolves relative to the repo.
-6. Optional: POPE (needs inference scripts + data), MaskCD (needs the head-profiling
-   script), ASCD baseline (branch `feat/ascd-integration`), InternVL2 / Qwen2.5-VL
-   current-format checkpoints.
-
-Research directions the author noted (`vcd-paper/savepoint/25-08.md`,
-`notes/voc_eval_todo.md`): beam search instead of greedy, retraining Qwen-VL-Chat on
-train2014, and reframing the paper around the "18% reachable" ceiling (the theoretical
-results in thesis chapter 4 are the strongest part of the work).
+- Log LLaVA dùng `neg_topk_mode="independent"` và lưu `entropy = NaN`; đặc trưng được tính lại từ
+  logit, và logit negative đã căn chỉnh được khôi phục bằng `neg = ((1+α)·pos − cd)/α`
+  (`docs/experimental_notes.md`).
+- TAVCD cũ trên LLaVA cho α = NaN ở mọi bước (`results/old/coco_llava_aug31/tavcd_incomplete_149.jsonl`);
+  nhãn của nó 99.9% là trung tính nên gần như không hoạt động. LGVCD đã thay thế nó.
+- Qwen-VL-Chat với transformers 4.31 làm rò `<|im_end|>` thành "!" (`vcd_core/decode_utils.py`).
+- LLaVA với transformers 5.x bị hết bộ nhớ GPU cho tới commit `249524e` (bỏ `pixel_values` sau prefill,
+  dùng `DynamicCache` riêng cho nhánh negative).
+- `run_chair_compare.py` ghi ra `{method: metrics}`; `compare_chair_metrics.py` lại cần đầu ra của
+  `eval_chair.py --save_path` (`overall_metrics`), nên hai cái không dùng lẫn được.
 
 ---
 
-## 10. Repo map
+## 9. Việc còn dang dở và bước tiếp theo nên làm
+
+Theo thứ tự giá trị:
+
+1. **Sửa ánh xạ question_id → ảnh của Qwen-VL-Chat (8.1.4), dựng lại nhãn, train lại, đánh giá
+   lại.** Tốn ít (CPU + một lần đánh giá trên GPU) và có thể làm thay đổi kết quả Qwen-VL-Chat.
+2. **Quyết định sẽ khẳng định điều gì.** Nếu công bố, dùng số liệu đủ n=700 hoặc nêu rõ cách chọn tập
+   con; sửa câu về prompt và dữ liệu huấn luyện (8.1).
+3. **Ghi `run_meta.json` cho mỗi lần chạy chuẩn** (chỉ `results/coco/moondream2/` có) và lưu file câu
+   hỏi VOC 700, để kết quả tự mô tả được.
+4. Thống nhất tài liệu theo thiết kế 10 đặc trưng / 40 lớp; xóa hoặc viết lại
+   `docs/architecture.md`, `docs/training_pipeline.md`, các cặp CKPT_INFO/DEPRECATED.
+5. Bỏ các đường dẫn hardcode của tác giả và giá trị mặc định lỗi thời (8.3); thêm giá trị mặc định
+   `--chair-cache` tính theo thư mục repo.
+6. Tùy chọn: POPE (cần script inference + dữ liệu), MaskCD (cần script profiling head), baseline ASCD
+   (nhánh `feat/ascd-integration`), checkpoint định dạng hiện tại cho InternVL2 / Qwen2.5-VL.
+
+Các hướng nghiên cứu tác giả đã ghi lại (`vcd-paper/savepoint/25-08.md`, `notes/voc_eval_todo.md`):
+dùng beam search thay cho greedy, train lại Qwen-VL-Chat trên train2014, và định hướng lại bài báo quanh
+giới hạn "chỉ ~18% với tới được" (các kết quả lý thuyết ở chương 4 luận văn là phần mạnh nhất).
+
+---
+
+## 10. Bản đồ repo
 
 ```
 methods/lgvcd/      model.py (AlphaGateMagnitudeClassifier, load_checkpoint), controller.py (AdaptiveAlphaController, build_controller)
-methods/tavcd/      old sign×scale MLP + TavcdController
+methods/tavcd/      MLP sign×scale cũ + TavcdController
 baselines/          vcd.py, icd.py, maskcd.py (MaskCDController)
-vcd_core/           sample.py (patched greedy_search/sample: the CD loop), vcd_logits_processor.py (InternVL2),
+vcd_core/           sample.py (greedy_search/sample đã vá: vòng lặp CD), vcd_logits_processor.py (InternVL2),
                     sampling_utils.py (extract_step_features), noise.py, sid_processor.py, generation_patch.py
-models/             patched Qwen-VL-Chat and LLaVA-1.5 model code
+models/             code model Qwen-VL-Chat và LLaVA-1.5 đã vá
 src/                features.py, labeling.py, onset.py, train.py, artifact_stamp.py
 scripts/            infer_*.py, eval_chair.py, run_chair_compare.py, eval_pope.py, train_lgvcd.py, train_tavcd.py,
-                    label/dataset builders, greedy subset scripts, restore_backup.py
-checkpoints/        lgvcd/ (current), lgvcd_old/, tavcd/
-results/            committed captions + CHAIR scores (section 7)
-eval_sets/          question files (images come from the backup)
-reports/, docs/, ablations/   write-ups (partly stale, section 8.2)
-logit_logging_notebooks/, notebooks/   Kaggle notebooks (logging, BLIP-2/Moondream2 eval)
-tests/              test_labeling.py, test_vcd_dry.py (mocked, CPU), test_restore_backup.py
+                    các script dựng nhãn/dataset, script chọn tập con greedy, restore_backup.py
+checkpoints/        lgvcd/ (hiện tại), lgvcd_old/, tavcd/
+results/            caption + điểm CHAIR đã commit (mục 7)
+eval_sets/          file câu hỏi (ảnh lấy từ backup)
+reports/, docs/, ablations/   các bài viết (một phần lỗi thời, mục 8.2)
+logit_logging_notebooks/, notebooks/   notebook Kaggle (ghi log, đánh giá BLIP-2/Moondream2)
+tests/              test_labeling.py, test_vcd_dry.py (dùng mock, chạy CPU), test_restore_backup.py
 ```
 
-`CODEBASE_MAP.md` (Vietnamese) is a good "where is X" index; where it says 13 features or
-`lgvcd/qwen`, apply section 8.2.
+`CODEBASE_MAP.md` là bảng tra "X nằm ở đâu" khá tốt; chỗ nào ghi 13 đặc trưng hoặc `lgvcd/qwen` thì áp
+dụng mục 8.2.
 
-Gitignored local folders created by the restore: `data/`, `eval_instances/`,
+Các thư mục cục bộ (đã gitignore) do bước khôi phục tạo ra: `data/`, `eval_instances/`,
 `eval_sets/images/`, `outputs/`, `chair_strict.pkl`.
 
 ---
 
-## 11. Thesis, paper and notes
+## 11. Luận văn, bài báo và ghi chú
 
-Restored to `../vcd-paper/` (from `vcd_paper.zip`):
+Được khôi phục vào `../vcd-paper/` (từ `vcd_paper.zip`):
 
-| Path | What |
+| Đường dẫn | Là gì |
 |---|---|
-| `Overleaf Thesis Report/20225483_DamQuangDuc_20252.pdf` | **graduation thesis** (69 pages, HUST, supervisor Assoc. Prof. Nguyễn Thị Kim Anh): old 13-feature LGVCD, Qwen-VL-Chat n=500, transfer to Qwen2.5-VL / Qwen2-VL / InternVL2; no VOC, no n=700 |
-| `Overleaf Thesis Report/20225483_DamQuangDuc.pdf` | defense slides, final (28 pages); `..._20252_slide.pdf` is the previous version |
-| `Overleaf Thesis Report/`, `Overleaf Thesis Report Vietnamese/` | thesis LaTeX (EN, VI); `print_note.md` lists remaining print fixes |
-| `template/iclr2027/tavcd_iclr2027.tex/.pdf` | ICLR 2027 draft "TAVCD: Target-Aware Visual Contrastive Decoding" (17 pp, anonymized, 2026-09-26); `_vi` = Vietnamese; `make_figure_*.py` regenerate figures. Submission status unknown. `template/overleaf/` and `template/tavcd_iclr2027_submit.zip` are other versions with **different author lists** (5 vs 7 authors) - confirm authorship with the owner before using |
-| `References/` | VCD (Leng et al.), "Why Contrastive Decoding Fails", an early TAVCD draft |
-| `notes/EXPERIMENT_LOG.md` | dated log of all Aug-Sep runs (configs, timings, tables) |
-| `notes/DATASET_RULES.md` | Qwen-VL-Chat dataset rules (1:1 gate balance, neg_topk realignment) |
-| `notes/PAPER_FACTS.md` | empty template |
-| `savepoint/25-08.md`, `notes/voc_eval_todo.md` | open questions and plans as of late Aug / early Sep |
+| `Overleaf Thesis Report/20225483_DamQuangDuc_20252.pdf` | **luận văn tốt nghiệp** (69 trang, ĐH Bách khoa Hà Nội, GVHD PGS. Nguyễn Thị Kim Anh): LGVCD 13 đặc trưng cũ, Qwen-VL-Chat n=500, chuyển giao sang Qwen2.5-VL / Qwen2-VL / InternVL2; không có VOC, không có n=700 |
+| `Overleaf Thesis Report/20225483_DamQuangDuc.pdf` | slide bảo vệ, bản cuối (28 trang); `..._20252_slide.pdf` là bản trước đó |
+| `Overleaf Thesis Report/`, `Overleaf Thesis Report Vietnamese/` | LaTeX của luận văn (tiếng Anh, tiếng Việt); `print_note.md` liệt kê các chỗ còn phải sửa trước khi in |
+| `template/iclr2027/tavcd_iclr2027.tex/.pdf` | bản nháp ICLR 2027 "TAVCD: Target-Aware Visual Contrastive Decoding" (17 trang, ẩn danh, 2026-09-26); `_vi` = bản tiếng Việt; `make_figure_*.py` vẽ lại hình. Chưa rõ đã nộp hay chưa. `template/overleaf/` và `template/tavcd_iclr2027_submit.zip` là các phiên bản khác với **danh sách tác giả khác nhau** (5 và 7 người) - hãy xác nhận quyền tác giả với chủ sở hữu trước khi dùng |
+| `References/` | VCD (Leng et al.), "Why Contrastive Decoding Fails", một bản nháp TAVCD sớm |
+| `notes/EXPERIMENT_LOG.md` | nhật ký có ngày giờ của mọi lần chạy tháng 8-9 (cấu hình, thời gian, bảng số) |
+| `notes/DATASET_RULES.md` | quy tắc dataset Qwen-VL-Chat (cân bằng gate 1:1, căn chỉnh lại neg_topk) |
+| `notes/PAPER_FACTS.md` | template trống |
+| `savepoint/25-08.md`, `notes/voc_eval_todo.md` | câu hỏi mở và kế hoạch tính đến cuối tháng 8 / đầu tháng 9 |
 
-The original workspace also had a `CLAUDE.md` with conventions (notes tiers, GMT+7
-timestamps, `results/<model>/<method>.jsonl` layout, `run_meta.json` per run); it is in
-`vcd_code.zip` if you want to adopt it.
+Workspace gốc còn có một `CLAUDE.md` chứa quy ước làm việc (ba tầng ghi chú, timestamp GMT+7, bố cục
+`results/<model>/<method>.jsonl`, mỗi lần chạy một `run_meta.json`); file này nằm trong `vcd_code.zip`
+nếu bạn muốn dùng lại.
 
 ---
 
-## 12. Accounts, credentials, external services
+## 12. Tài khoản, thông tin bí mật, dịch vụ bên ngoài
 
-- **No secrets are in the repo or the backup.** The backup script deliberately excluded
-  `.mcp.json` (it held a Kaggle token).
-- Hugging Face: all models are public; no token needed (Qwen-VL-Chat needs
-  `trust_remote_code=True`).
-- Weights & Biases: `train_lgvcd.py` logs to project `adaptive-alpha` under the author's
-  account by default; use your own (`--wandb-entity`) or `WANDB_MODE=offline`.
-- GPU: Vast.ai (author's account) and Kaggle notebooks; nothing is running and nothing
-  needs to be shut down.
-- Overleaf: the thesis was synced to an Overleaf project through Overleaf Connect under
-  the author's account; the LaTeX in `vcd-paper/` is the latest local copy.
-- GitHub `quaqducc/target-aware-vcd`: ask the owner for collaborator access or fork it.
-  The older remote `quaqducc/Adaptive-alpha-VCD` no longer exists.
+- **Repo và backup không chứa thông tin bí mật nào.** Script backup đã cố ý loại `.mcp.json` (chứa
+  Kaggle token).
+- Hugging Face: mọi model đều công khai, không cần token (Qwen-VL-Chat cần `trust_remote_code=True`).
+- Weights & Biases: `train_lgvcd.py` mặc định ghi log vào project `adaptive-alpha` dưới tài khoản tác
+  giả; dùng tài khoản của bạn (`--wandb-entity`) hoặc `WANDB_MODE=offline`.
+- GPU: Vast.ai (tài khoản tác giả) và notebook Kaggle; hiện không có gì đang chạy, không cần tắt gì.
+- Overleaf: luận văn được đồng bộ với một project Overleaf qua Overleaf Connect dưới tài khoản tác giả;
+  LaTeX trong `vcd-paper/` là bản cục bộ mới nhất.
+- GitHub `quaqducc/target-aware-vcd`: xin chủ sở hữu quyền collaborator hoặc fork. Remote cũ
+  `quaqducc/Adaptive-alpha-VCD` không còn tồn tại.
 
 ---
 
-## 13. Project history
+## 13. Lịch sử dự án
 
-| When | What |
+| Thời gian | Sự kiện |
 |---|---|
-| 2026-03 | `VCD_EXp`: reproduce VCD on Qwen-VL-Chat + COCO with CHAIR |
-| 2026-04 | `vcd-clean`: clean re-implementation, per-step logit logger, dynamic-α methods A-E, first AlphaMLP (sign + scale) |
-| 2026-05 | `own-method`: LGVCD v1 (13 features, gate + 10-class magnitude), TAVCD (sign×scale) |
-| 2026-06-30 | thesis PDF finalized (LGVCD v1, Qwen-VL-Chat n=500: CHAIRs 33.8 → 30.6); defense slides dated 2026-07-14/15 |
-| 2026-07-28 | this repo created from `Final Repo` |
-| 2026-08 | Kaggle logit logging for 5 backbones; LGVCD v2 (10 features, 40-class grid); n=700 COCO |
-| 2026-09 | VOC2007 n=700, SID baseline, subset analysis, ICLR 2027 draft (2026-09-26); last commit 2026-09-29 |
-| 2026-10-02 | full backup to Google Drive; project stopped |
+| 2026-03 | `VCD_EXp`: tái lập VCD trên Qwen-VL-Chat + COCO với CHAIR |
+| 2026-04 | `vcd-clean`: viết lại sạch, bộ ghi log logit theo từng bước, các phương pháp α động A-E, AlphaMLP đầu tiên (sign + scale) |
+| 2026-05 | `own-method`: LGVCD v1 (13 đặc trưng, gate + magnitude 10 lớp), TAVCD (sign×scale) |
+| 2026-06-30 | chốt PDF luận văn (LGVCD v1, Qwen-VL-Chat n=500: CHAIRs 33.8 → 30.6); slide bảo vệ ghi ngày 2026-07-14/15 |
+| 2026-07-28 | tạo repo này từ `Final Repo` |
+| 2026-08 | ghi log logit trên Kaggle cho 5 backbone; LGVCD v2 (10 đặc trưng, lưới 40 lớp); COCO n=700 |
+| 2026-09 | VOC2007 n=700, baseline SID, phân tích tập con, bản nháp ICLR 2027 (2026-09-26); commit cuối 2026-09-29 |
+| 2026-10-02 | backup toàn bộ lên Google Drive; dừng dự án |
 
-The pre-July history (`vcd-clean`, `own-method`, Overleaf auto-commits, 237 commits)
-survives only in `vcd_root_repo_full_history.bundle`; see
-[DATA_MANIFEST.md, section 4](docs/handover/DATA_MANIFEST.md#4-the-history-bundle-12).
+Lịch sử trước tháng 7 (`vcd-clean`, `own-method`, các commit tự động của Overleaf, tổng 237 commit) chỉ
+còn trong `vcd_root_repo_full_history.bundle`; xem
+[DATA_MANIFEST.md, mục 4](docs/handover/DATA_MANIFEST.md#4-bundle-lịch-sử-12).
